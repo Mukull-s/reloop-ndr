@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local challenge data — never commit raw customer records or JSONL files
+data/
+pilot-pack/
+*.zip
+*.jsonl
+
+# Internal planning, brief, and agent documentation
+reloop_documentation_pack/
+IMPLEMENTATION_PLAN.md
+AGENTS.md
+BRIEF.md
+
+# Logs and local databases
+*.log
+*.sqlite
+*.db
+*.pem
+*.key
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

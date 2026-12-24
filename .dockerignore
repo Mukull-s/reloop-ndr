@@ -1,0 +1,29 @@
+# Secrets and environment files (all subdirectories)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Raw pilot data and archives
+data/
+pilot-pack/
+*.zip
+*.jsonl
+
+# Dependencies and local build output
+node_modules/
+**/node_modules/
+backend/dist/
+frontend/dist/
+coverage/
+
+# VCS and editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+*.log
+*.md
+!backend/prisma/**
