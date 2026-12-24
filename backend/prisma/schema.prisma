@@ -1,0 +1,356 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TenantSource {
+  ops
+  eval
+}
+
+// Supported conversation languages for agent interaction and message storage.
+enum SupportedLanguage {
+  en
+  hi
+  hinglish
+  ta
+}
+
+// Terminal states: RESOLVED, OPTED_OUT, CLOSED_POLITELY, HUMAN_TAKEOVER, HANDED_TO_OPS.
+// Non-terminal (active) states: NDR_RECEIVED, CONTACTED, WAITING_CUSTOMER,
+// REMINDER_SENT, COLLECTING_DETAILS, AWAITING_CONFIRMATION, WRITEBACK_PENDING.
+// Enforced via partial unique index in SQL migration so at most one active
+// conversation exists per (tenant_id, shipment_id).
+enum ConversationState {
+  NDR_RECEIVED
+  CONTACTED
+  WAITING_CUSTOMER
+  REMINDER_SENT
+  COLLECTING_DETAILS
+  AWAITING_CONFIRMATION
+  WRITEBACK_PENDING
+  RESOLVED
+  OPTED_OUT
+  CLOSED_POLITELY
+  HUMAN_TAKEOVER
+  HANDED_TO_OPS
+}
+
+enum MessageDirection {
+  outbound
+  inbound
+}
+
+enum SenderType {
+  bot
+  customer
+  operator
+  system
+}
+
+enum OutcomeType {
+  reattempt
+  address_update
+  prepaid
+  rto
+  opt_out
+  no_reply
+  close_politely
+  no_promise
+}
+
+enum WritebackStatus {
+  pending
+  confirmed
+  failed
+  unknown
+}
+
+enum EventSource {
+  tms_poll
+  webhook
+  orchestrator
+  writeback
+  operator
+}
+
+enum PollStatus {
+  idle
+  running
+  backoff
+}
+
+enum PendingConversationStatus {
+  pending
+  processing
+  completed
+  retry_wait
+  retired
+  dead_letter
+}
+
+model Tenant {
+  id         String       @id @default(uuid()) @db.Uuid
+  name       String
+  apiKeyHmac String       @unique @map("api_key_hmac")
+  source     TenantSource @default(ops)
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+
+  shipments           Shipment[]
+  conversations       Conversation[]
+  messages            Message[]
+  outcomes            Outcome[]
+  writebackOperations WritebackOperation[]
+  shipmentEvents      ShipmentEvent[]
+  optOuts             OptOut[]
+  brandConfigs         BrandConfig[]
+  pollCheckpoint       PollCheckpoint?
+  pendingConversations PendingConversation[]
+
+  @@map("tenants")
+}
+
+model Shipment {
+  id                String   @id @default(uuid()) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  awb               String
+  ndrId             String?  @map("ndr_id")
+  brand             String
+  reasonCode        String   @map("reason_code")
+  courierRemark     String?  @map("courier_remark")
+  attemptNo         Int      @default(1) @map("attempt_no")
+  attemptedAt       DateTime @map("attempted_at")
+  paymentMode       String   @map("payment_mode")
+  codAmount         Int      @default(0) @map("cod_amount")
+  tmsStatus         String   @map("tms_status")
+  customerName      String?  @map("customer_name")
+  // Encrypted phone (AES-256-GCM) for authorized outbound communication only.
+  customerPhoneEnc  String?  @map("customer_phone_enc")
+  // Keyed HMAC-SHA256 of normalized phone for deterministic matching and opt-out lookups.
+  customerPhoneHmac String?  @map("customer_phone_hmac")
+  // Encrypted street address only when required; avoid duplicating full address across tables.
+  addressEnc        String?  @map("address_enc")
+  city              String
+  pincode           String
+  preferredLanguage String?  @map("preferred_language")
+  optedOut          Boolean  @default(false) @map("opted_out")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversations        Conversation[]
+  writebackOperations  WritebackOperation[]
+  shipmentEvents       ShipmentEvent[]
+  pendingConversations PendingConversation[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, awb])
+  @@unique([tenantId, ndrId])
+  @@index([tenantId, reasonCode])
+  @@index([tenantId, tmsStatus])
+  @@index([tenantId, brand])
+  @@index([tenantId, customerPhoneHmac])
+  @@map("shipments")
+}
+
+model Conversation {
+  id                  String             @id @default(uuid()) @db.Uuid
+  tenantId            String             @map("tenant_id") @db.Uuid
+  shipmentId          String             @map("shipment_id") @db.Uuid
+  ndrId               String?            @map("ndr_id")
+  attemptNo           Int?               @map("attempt_no")
+  state               ConversationState  @default(NDR_RECEIVED)
+  language            SupportedLanguage?
+  pendingAction       Json?              @map("pending_action")
+  reminderSentAt      DateTime?          @map("reminder_sent_at")
+  humanTakeoverAt     DateTime?          @map("human_takeover_at")
+  takenOverBy         String?            @map("taken_over_by")
+  processingToken     String?            @map("processing_token") @db.Uuid
+  processingClaimedAt DateTime?          @map("processing_claimed_at")
+  version             Int                @default(0)
+  startedAt           DateTime           @default(now()) @map("started_at")
+  resolvedAt          DateTime?          @map("resolved_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Composite FK prevents cross-tenant shipment association.
+  shipment Shipment  @relation(fields: [tenantId, shipmentId], references: [tenantId, id], onDelete: Cascade)
+  messages Message[]
+  outcomes Outcome[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, shipmentId])
+  @@index([tenantId, shipmentId, attemptNo])
+  @@index([tenantId, state])
+  @@map("conversations")
+}
+
+model Message {
+  id               String             @id @default(uuid()) @db.Uuid
+  tenantId         String             @map("tenant_id") @db.Uuid
+  conversationId   String             @map("conversation_id") @db.Uuid
+  seq              Int
+  inboundMessageId String?            @map("inbound_message_id")
+  direction        MessageDirection
+  senderType       SenderType         @map("sender_type")
+  // PII-redacted message text for conversation audit & ops view.
+  redactedText     String             @map("redacted_text")
+  language         SupportedLanguage?
+  llmTokensIn      Int?               @map("llm_tokens_in")
+  llmTokensOut     Int?               @map("llm_tokens_out")
+  llmCostInr       Decimal?           @map("llm_cost_inr") @db.Decimal(10, 4)
+  createdAt        DateTime           @default(now()) @map("created_at")
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Composite FK prevents cross-tenant conversation association.
+  conversation Conversation @relation(fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([conversationId, seq])
+  @@unique([conversationId, inboundMessageId])
+  @@index([tenantId, conversationId])
+  @@map("messages")
+}
+
+model Outcome {
+  id               String      @id @default(uuid()) @db.Uuid
+  tenantId         String      @map("tenant_id") @db.Uuid
+  conversationId   String      @map("conversation_id") @db.Uuid
+  outcomeType      OutcomeType @map("outcome_type")
+  payload          Json
+  validationStatus String      @map("validation_status")
+  confirmedAt      DateTime?   @map("confirmed_at")
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Composite FK prevents cross-tenant conversation association.
+  conversation        Conversation         @relation(fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Cascade)
+  writebackOperations WritebackOperation[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, conversationId])
+  @@map("outcomes")
+}
+
+model WritebackOperation {
+  id                 String          @id @default(uuid()) @db.Uuid
+  tenantId           String          @map("tenant_id") @db.Uuid
+  shipmentId         String          @map("shipment_id") @db.Uuid
+  outcomeId          String          @map("outcome_id") @db.Uuid
+  operationType      String          @map("operation_type")
+  idempotencyKey     String          @map("idempotency_key") @db.Uuid
+  requestFingerprint String          @map("request_fingerprint")
+  status             WritebackStatus @default(pending)
+  externalRef        Json?           @map("external_ref")
+  attemptCount       Int             @default(0) @map("attempt_count")
+  lastErrorCode      String?         @map("last_error_code")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shipment Shipment @relation(fields: [tenantId, shipmentId], references: [tenantId, id], onDelete: Cascade)
+  outcome  Outcome  @relation(fields: [tenantId, outcomeId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, shipmentId, status])
+  @@index([tenantId, outcomeId])
+  @@map("writeback_operations")
+}
+
+model ShipmentEvent {
+  id          String      @id @default(uuid()) @db.Uuid
+  tenantId    String      @map("tenant_id") @db.Uuid
+  shipmentId  String      @map("shipment_id") @db.Uuid
+  eventType   String      @map("event_type")
+  source      EventSource
+  description String
+  metadata    Json?
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shipment Shipment @relation(fields: [tenantId, shipmentId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, shipmentId, createdAt])
+  @@map("shipment_events")
+}
+
+model OptOut {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  // Keyed HMAC-SHA256 of normalized phone for deterministic opt-out suppression.
+  phoneHmac      String   @map("phone_hmac")
+  shipmentId     String?  @map("shipment_id") @db.Uuid
+  conversationId String?  @map("conversation_id") @db.Uuid
+  source         String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, phoneHmac])
+  @@map("opt_outs")
+}
+
+model BrandConfig {
+  id               String   @id @default(uuid()) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid
+  brand            String
+  allowedActions   String[] @map("allowed_actions")
+  allowedLanguages String[] @map("allowed_languages")
+  tone             String?
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, brand])
+  @@map("brand_configs")
+}
+
+model PollCheckpoint {
+  id                   String     @id @default(uuid()) @db.Uuid
+  tenantId             String     @unique @map("tenant_id") @db.Uuid
+  status               PollStatus @default(idle)
+  runToken             String?    @map("run_token") @db.Uuid
+  lastCompletedPage    Int        @default(0) @map("last_completed_page")
+  watermarkAttemptedAt DateTime?  @map("watermark_attempted_at")
+  nextAllowedAt        DateTime?  @map("next_allowed_at")
+  lastErrorCode        String?    @map("last_error_code")
+  updatedAt            DateTime   @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("poll_checkpoints")
+}
+
+model PendingConversation {
+  id                  String                    @id @default(uuid()) @db.Uuid
+  tenantId            String                    @map("tenant_id") @db.Uuid
+  shipmentId          String                    @map("shipment_id") @db.Uuid
+  ndrId               String                    @map("ndr_id")
+  attemptNo           Int                       @map("attempt_no")
+  status              PendingConversationStatus @default(pending)
+  claimToken          String?                   @unique @map("claim_token") @db.Uuid
+  claimLeaseExpiresAt DateTime?                 @map("claim_lease_expires_at")
+  attemptCount        Int                       @default(0) @map("attempt_count")
+  nextAttemptAt       DateTime?                 @map("next_attempt_at")
+  lastError           String?                   @map("last_error")
+  retirementReason    String?                   @map("retirement_reason")
+  completedAt         DateTime?                 @map("completed_at")
+  retiredAt           DateTime?                 @map("retired_at")
+  createdAt           DateTime                  @default(now()) @map("created_at")
+  updatedAt           DateTime                  @updatedAt @map("updated_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shipment Shipment @relation(fields: [tenantId, shipmentId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, shipmentId, ndrId, attemptNo])
+  @@index([tenantId, status])
+  @@index([tenantId, status, nextAttemptAt])
+  @@index([tenantId, status, claimLeaseExpiresAt])
+  @@index([tenantId, claimToken])
+  @@map("pending_conversations")
+}
