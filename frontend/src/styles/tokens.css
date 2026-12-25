@@ -1,0 +1,78 @@
+:root {
+  /* Palette — Mineral Dispatch Workbench (Daylight Material + Deep Petrol Rail) */
+  --bg-canvas: #e9eeec;
+  --bg-canvas-elevated: rgba(255, 255, 255, 0.72);
+  --bg-surface: rgba(255, 255, 255, 0.92);
+  --bg-surface-solid: #ffffff;
+  --bg-subtle: #e4ebe9;
+
+  /* Dark architectural sidebar rail (matte petrol-slate, zero neon) */
+  --rail-bg-top: #102026;
+  --rail-bg-bottom: #162b32;
+  --rail-border: rgba(255, 255, 255, 0.08);
+  --rail-ink: #e8f0ef;
+  --rail-muted: #93aba8;
+  --rail-hover: rgba(255, 255, 255, 0.07);
+  --rail-active: rgba(169, 214, 199, 0.14);
+  --rail-accent: #8fcbb7;
+
+  /* Ink hierarchy */
+  --ink-primary: #102127;
+  --ink-secondary: #3f535b;
+  --ink-muted: #60727a;
+  --ink-on-accent: #f4faf8;
+
+  /* Hairlines & tactile edges */
+  --border-subtle: rgba(16, 33, 39, 0.1);
+  --border-strong: rgba(16, 33, 39, 0.18);
+  --border-dashed: rgba(16, 33, 39, 0.16);
+  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  /* Brand accent — Deep spruce / industrial teal (non-neon) */
+  --accent: #145b4f;
+  --accent-hover: #0f463d;
+  --accent-soft: #e1efeb;
+  --accent-border: #a9ccc3;
+
+  /* Customer bubble */
+  --bg-customer-bubble: #12343d;
+  --bg-customer-bubble-hover: #0e282f;
+
+  /* Restrained semantic tones */
+  --tone-amber: #8f530b;
+  --tone-amber-soft: #f9efd9;
+  --tone-amber-border: #e1c48b;
+
+  --tone-terracotta: #9c2f2f;
+  --tone-terracotta-soft: #f9e6e6;
+  --tone-terracotta-border: #dfb3b3;
+
+  --tone-slate: #3d4f5c;
+  --tone-slate-soft: #e7edf1;
+  --tone-slate-border: #c5d1d9;
+
+  /* Typography — Bricolage Grotesque + Manrope + JetBrains Mono (+ Indic scripts) */
+  --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
+  --font-body: "Manrope", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui,
+    -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii — sharper, engineered B2B geometry */
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Layered matte shadows */
+  --shadow-card: 0 1px 2px rgba(16, 33, 39, 0.05),
+    0 12px 30px -20px rgba(16, 33, 39, 0.22);
+  --shadow-elevated: 0 2px 6px rgba(16, 33, 39, 0.06),
+    0 20px 44px -24px rgba(16, 33, 39, 0.28);
+  --shadow-drawer: -16px 0 48px -18px rgba(16, 33, 39, 0.32);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+}
