@@ -188,7 +188,7 @@ export function App() {
   }, [dossierOpen]);
 
   const isSendingRef = useRef(false);
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const chatScrollRef = useRef<HTMLElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const refreshList = useCallback(async (force = false) => {
@@ -228,7 +228,13 @@ export function App() {
   }, [session]);
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const el = chatScrollRef.current;
+    if (!el) return;
+    if (typeof el.scrollTo === "function") {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [session?.messages.length, isSending]);
 
   useEffect(() => {
@@ -672,6 +678,7 @@ export function App() {
         ) : null}
 
         <section
+          ref={chatScrollRef}
           className="chat-scroll"
           role="log"
           aria-live="polite"
@@ -711,8 +718,6 @@ export function App() {
                 </div>
               </div>
             ) : null}
-
-            <div ref={scrollEndRef} />
           </div>
         </section>
 

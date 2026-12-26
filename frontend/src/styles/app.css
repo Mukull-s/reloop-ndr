@@ -572,9 +572,15 @@ button:disabled {
 /* ---------- Active Customer Workspace (Foldable Dossier at ANY viewport size) ---------- */
 
 .workspace {
-  height: 100%;
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   transition: grid-template-columns var(--duration-base) var(--ease-out);
 }
@@ -594,9 +600,11 @@ button:disabled {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
   width: 320px;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 18px 18px 22px;
   gap: 14px;
   transition: transform var(--duration-base) var(--ease-out),
@@ -884,7 +892,9 @@ button:disabled {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
   min-width: 0;
+  overflow: hidden;
 }
 
 .chat-header {
@@ -982,8 +992,12 @@ button:disabled {
 }
 
 .chat-scroll {
-  flex: 1;
+  flex: 1 1 0%;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 24px clamp(14px, 3vw, 32px) 20px;
 }
 
@@ -1180,14 +1194,21 @@ button:disabled {
 
 .composer-dock {
   border-top: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
-  padding: 10px clamp(14px, 3vw, 32px) 15px;
+  padding: 10px clamp(14px, 3vw, 32px) max(15px, env(safe-area-inset-bottom));
   flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  max-height: 40dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .composer-inner {
   max-width: 740px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -1239,6 +1260,9 @@ button:disabled {
   display: flex;
   align-items: flex-end;
   gap: 8px;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
   padding: 6px 6px 6px 13px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
@@ -1258,11 +1282,15 @@ button:disabled {
 .composer-textarea {
   flex: 1;
   min-width: 0;
+  width: 100%;
   border: none;
   background: transparent;
   resize: none;
   min-height: 24px;
   max-height: 120px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
   padding: 6px 0;
   font-size: 14px;
   line-height: 1.45;
