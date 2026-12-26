@@ -368,6 +368,16 @@ describe("Production Express BFF, Cookie Auth, Origin Guard, and Rate Limits", (
       const api404 = await request(app).get("/api/does-not-exist");
       expect(api404.status).toBe(404);
       expect(api404.body.error.code).toBe("NOT_FOUND");
+      expect(api404.headers["content-security-policy"]).toContain("script-src 'self'");
+      expect(api404.headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+      expect(api404.headers["strict-transport-security"]).toBeUndefined();
+
+      const httpsRes = await request(app)
+        .get("/api/does-not-exist")
+        .set("X-Forwarded-Proto", "https");
+      expect(httpsRes.headers["strict-transport-security"]).toBe(
+        "max-age=31536000; includeSubDomains"
+      );
     } finally {
       fs.rmSync(tmpStatic, { recursive: true, force: true });
     }
