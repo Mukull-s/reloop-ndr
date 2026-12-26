@@ -27,7 +27,7 @@ Hosted as a single-service Docker deployment on **Railway** backed by **Railway 
 | **Health Check** | [/health](https://reloop-ndr-production.up.railway.app/health) | Service liveness probe |
 | **Readiness Check** | [/ready](https://reloop-ndr-production.up.railway.app/ready) | PostgreSQL connectivity readiness probe |
 
-> Operations Console credentials are configured via Railway environment variables and shared privately with reviewers — never committed to this repository.
+> **Operations Console demo login (`/#/ops`):** Passcode `1bfe027005` *(separate disposable reviewer passcode configured via `DEMO_OPS_PASSCODE` — not `OPS_API_TOKEN` or any server API key. The Operations Console displays only PII-redacted transcripts and sanitized shipment metadata; rotate this passcode after the evaluation window closes.)*
 
 ---
 
@@ -99,6 +99,23 @@ flowchart LR
 ---
 
 ## Key Features
+
+### Feature Status
+
+| Requirement | Status | Summary |
+|---|---|---|
+| **M1** Discovery, data audit & TMS contract | Complete | `docs/discovery.md`, `docs/data-audit.md`, `docs/tms-contract.md` |
+| **M2** Resilient TMS client & ingestion | Complete *(polling opt-in)* | Shared 28-RPM limiter, `Retry-After`, bounded retries, pagination, `run_token`-fenced poller (`ENABLE_TMS_POLLER=false` default); webhooks deferred |
+| **M3** Multilingual conversation agent | Complete | `en`/`hi`/`hinglish`/`ta`, explicit confirmation, `no_promise`, abuse closure, `STOP`, opt-in `ReminderScheduler` (1 reminder max, `ENABLE_REMINDER_SCHEDULER=false` default) |
+| **M4** Write-backs & timeline | Complete | `reattempt`, `address_update`, `payment_mode` (`PREPAID_PENDING`), `rto`, `opt_out` with `Idempotency-Key`, fingerprint checks, and `GET` reconciliation |
+| **M5** Operations Console (`/#/ops`) | Complete | Signed `HttpOnly` cookie auth, live DB-derived KPIs (incl. RTO rate, reattempt success, est. AI cost, avoided RTO range), search/filters, redacted drawer, human takeover |
+| **M6** Safety & privacy | Complete | AES-256-GCM + distinct HMAC-SHA256 keys, local address redaction before Gemini, `STOP` suppression, `Origin` check, CSP, HTTPS HSTS, rate limits |
+| **M7** Engineering & deployment | Complete | Strict TypeScript, Zod, 5 Prisma migrations, multi-stage non-root Docker, Railway deployment, unit + DB integration test suites |
+| **G1** Frozen eval endpoints & 300-conv harness | Complete | Exact `/api/eval/*` contracts; isolated `eval300.ts` runner and archived reports |
+| **G2** Estimated AI cost & savings | Complete *(estimated)* | Verified paid-tier token pricing (retries excluded) + configurable FX snapshot; not billed invoices |
+| **G3** Per-brand runtime configuration | Deferred | `brand_configs` table reserved in schema; not enforced at runtime |
+| **Bonus** Pincode check & native scripts | Complete | `GET /v1/pincodes/{pincode}` pre-write validation; Devanagari (`hi`) & Tamil (`ta`) replies |
+| **Bonus** Outbound voice / WhatsApp Business API | Deferred | Out of scope for current sandbox deployment |
 
 ### Customer Experience
 - **Multilingual support:** English, Hindi (`hi`), Hinglish, and Tamil (`ta`) with language matching.
