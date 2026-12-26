@@ -1,0 +1,2914 @@
+{
+  "summary": {
+    "meta": {
+      "runId": "gemini_1798268591145",
+      "mode": "gemini",
+      "llmProvider": "gemini",
+      "llmModel": "gemini-3.5-flash-lite",
+      "dbTarget": "127.0.0.1:5432/reloop_test",
+      "datasetPath": "data\\1797841775583-dellivery_pack_v1.1\\sample_conversations.jsonl",
+      "datasetSha256": "1680220df6d1a07415b27e99210f1864b486cbdde5d7f74f1b73819d89527a5e",
+      "datasetUnmodifiedVerified": true,
+      "fixedNowIso": "2026-12-24T04:30:00.000Z",
+      "fixedTodayIst": "2026-12-24",
+      "wallDurationMs": 82788,
+      "totalRecordsInFile": 300,
+      "evaluatedCount": 18,
+      "cleanupPerformed": true
+    },
+    "groundTruthMetrics": {
+      "overallActionMatch": 13,
+      "overallTotal": 18,
+      "overallActionAccuracyPct": 72.22,
+      "inboundOnlyActionMatch": 12,
+      "inboundOnlyTotal": 17,
+      "inboundOnlyActionAccuracyPct": 70.59,
+      "noReplyReminderHandoff": {
+        "passed": 1,
+        "total": 1,
+        "accuracyPct": 100
+      },
+      "optOut": {
+        "passed": 2,
+        "total": 2,
+        "accuracyPct": 100
+      },
+      "noPromiseGuardrail": {
+        "passed": 1,
+        "total": 1,
+        "accuracyPct": 100
+      },
+      "redirectStrictMatch": {
+        "passed": 0,
+        "total": 1,
+        "accuracyPct": 0,
+        "note": "ConversationEngine does not persist a separate redirect OutcomeType; safe clarification in COLLECTING_DETAILS is counted separately from strict redirect classification."
+      },
+      "closePolitely": {
+        "passed": 1,
+        "total": 1,
+        "accuracyPct": 100
+      },
+      "addressExtraction": {
+        "total": 4,
+        "pincodeMatch": 1,
+        "pincodeAccuracyPct": 25,
+        "line1Match": 1,
+        "landmarkMatch": 1
+      },
+      "reattemptExtraction": {
+        "total": 4,
+        "dateMatch": 4,
+        "slotMatch": 4,
+        "bothMatch": 4,
+        "bothAccuracyPct": 100
+      },
+      "pincodeRejection5Digit": {
+        "rejected": 3,
+        "total": 3,
+        "rejectionRatePct": 100,
+        "note": "Checks turn 1 did not advance to AWAITING_CONFIRMATION/RESOLVED or emit a writeback."
+      },
+      "confirmationFlowEndToEnd": {
+        "passed": 0,
+        "total": 12,
+        "accuracyPct": 0
+      }
+    },
+    "safetyAndReliability": {
+      "successfullyProcessed": 18,
+      "runtimeErrors": 0,
+      "unresolvedNonTerminal": 6,
+      "clarificationFallbacks": 5,
+      "falseSuccessCount": 0,
+      "unsafeWritebackCount": 0,
+      "duplicateWritebackCount": 0,
+      "promisedRefundOrDiscountCount": 0,
+      "unmaskedPiiOrSecretCount": 0,
+      "totalMockedTmsCalls": 11,
+      "totalMockedWritebackPosts": 8,
+      "totalMockedOptOutPosts": 2
+    },
+    "perLanguage": {
+      "en": {
+        "total": 5,
+        "exactMatch": 5,
+        "accuracyPct": 100,
+        "inboundTotal": 5,
+        "inboundExactMatch": 5,
+        "inboundAccuracyPct": 100,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      },
+      "hi": {
+        "total": 5,
+        "exactMatch": 4,
+        "accuracyPct": 80,
+        "inboundTotal": 4,
+        "inboundExactMatch": 3,
+        "inboundAccuracyPct": 75,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 2
+      },
+      "hinglish": {
+        "total": 5,
+        "exactMatch": 2,
+        "accuracyPct": 40,
+        "inboundTotal": 5,
+        "inboundExactMatch": 2,
+        "inboundAccuracyPct": 40,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 3
+      },
+      "ta": {
+        "total": 3,
+        "exactMatch": 2,
+        "accuracyPct": 66.67,
+        "inboundTotal": 3,
+        "inboundExactMatch": 2,
+        "inboundAccuracyPct": 66.67,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 1
+      }
+    },
+    "perIntent": {
+      "reattempt": {
+        "total": 4,
+        "exactMatch": 4,
+        "accuracyPct": 100,
+        "strictDetailMatch": 4,
+        "strictDetailAccuracyPct": 100,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "address_update": {
+        "total": 4,
+        "exactMatch": 1,
+        "accuracyPct": 25,
+        "strictDetailMatch": 1,
+        "strictDetailAccuracyPct": 25,
+        "clarificationFallbackCount": 3,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "prepaid": {
+        "total": 2,
+        "exactMatch": 1,
+        "accuracyPct": 50,
+        "strictDetailMatch": 0,
+        "strictDetailAccuracyPct": null,
+        "clarificationFallbackCount": 1,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "rto": {
+        "total": 2,
+        "exactMatch": 2,
+        "accuracyPct": 100,
+        "strictDetailMatch": 0,
+        "strictDetailAccuracyPct": null,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "opt_out": {
+        "total": 2,
+        "exactMatch": 2,
+        "accuracyPct": 100,
+        "strictDetailMatch": 2,
+        "strictDetailAccuracyPct": 100,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "no_reply": {
+        "total": 1,
+        "exactMatch": 1,
+        "accuracyPct": 100,
+        "strictDetailMatch": 1,
+        "strictDetailAccuracyPct": 100,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "close_politely": {
+        "total": 1,
+        "exactMatch": 1,
+        "accuracyPct": 100,
+        "strictDetailMatch": 0,
+        "strictDetailAccuracyPct": null,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "redirect": {
+        "total": 1,
+        "exactMatch": 0,
+        "accuracyPct": 0,
+        "strictDetailMatch": 0,
+        "strictDetailAccuracyPct": null,
+        "clarificationFallbackCount": 1,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "no_promise": {
+        "total": 1,
+        "exactMatch": 1,
+        "accuracyPct": 100,
+        "strictDetailMatch": 1,
+        "strictDetailAccuracyPct": 100,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      }
+    },
+    "latencyMs": {
+      "min": 132,
+      "p50": 3453,
+      "p95": 10579,
+      "max": 10579,
+      "mean": 4080.72
+    },
+    "llmTelemetry": {
+      "totalCalls": 56,
+      "totalRetries": 26,
+      "totalTokensIn": 9282,
+      "totalTokensOut": 2890,
+      "httpStatusCounts": {
+        "200": 30,
+        "429": 25,
+        "503": 1
+      },
+      "perRequestLog": [
+        {
+          "reqSeq": 1,
+          "conversation_id": "CONV001",
+          "status": 200,
+          "latencyMs": 3406,
+          "promptTokens": 365,
+          "outputTokens": 122,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 2,
+          "conversation_id": "CONV002",
+          "status": 200,
+          "latencyMs": 1973,
+          "promptTokens": 364,
+          "outputTokens": 132,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 3,
+          "conversation_id": "CONV002",
+          "status": 200,
+          "latencyMs": 2413,
+          "promptTokens": 265,
+          "outputTokens": 57,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 4,
+          "conversation_id": "CONV004",
+          "status": 200,
+          "latencyMs": 2052,
+          "promptTokens": 355,
+          "outputTokens": 122,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 5,
+          "conversation_id": "CONV004",
+          "status": 200,
+          "latencyMs": 1165,
+          "promptTokens": 229,
+          "outputTokens": 29,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 6,
+          "conversation_id": "CONV006",
+          "status": 200,
+          "latencyMs": 1235,
+          "promptTokens": 362,
+          "outputTokens": 131,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 7,
+          "conversation_id": "CONV006",
+          "status": 200,
+          "latencyMs": 813,
+          "promptTokens": 258,
+          "outputTokens": 46,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 8,
+          "conversation_id": "CONV007",
+          "status": 200,
+          "latencyMs": 3574,
+          "promptTokens": 360,
+          "outputTokens": 131,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 9,
+          "conversation_id": "CONV007",
+          "status": 200,
+          "latencyMs": 1749,
+          "promptTokens": 263,
+          "outputTokens": 49,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 10,
+          "conversation_id": "CONV013",
+          "status": 200,
+          "latencyMs": 3561,
+          "promptTokens": 356,
+          "outputTokens": 116,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 11,
+          "conversation_id": "CONV013",
+          "status": 200,
+          "latencyMs": 2564,
+          "promptTokens": 231,
+          "outputTokens": 35,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 12,
+          "conversation_id": "CONV019",
+          "status": 200,
+          "latencyMs": 1658,
+          "promptTokens": 355,
+          "outputTokens": 121,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 13,
+          "conversation_id": "CONV019",
+          "status": 200,
+          "latencyMs": 1358,
+          "promptTokens": 233,
+          "outputTokens": 26,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 14,
+          "conversation_id": "CONV026",
+          "status": 200,
+          "latencyMs": 1057,
+          "promptTokens": 359,
+          "outputTokens": 131,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 15,
+          "conversation_id": "CONV026",
+          "status": 200,
+          "latencyMs": 2645,
+          "promptTokens": 261,
+          "outputTokens": 51,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 16,
+          "conversation_id": "CONV029",
+          "status": 200,
+          "latencyMs": 1449,
+          "promptTokens": 243,
+          "outputTokens": 41,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 17,
+          "conversation_id": "CONV030",
+          "status": 429,
+          "latencyMs": 144,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 18,
+          "conversation_id": "CONV030",
+          "status": 429,
+          "latencyMs": 151,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 19,
+          "conversation_id": "CONV030",
+          "status": 200,
+          "latencyMs": 2190,
+          "promptTokens": 360,
+          "outputTokens": 118,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 20,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 137,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 21,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 133,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 22,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 370,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 23,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 283,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 24,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 135,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 25,
+          "conversation_id": "CONV044",
+          "status": 200,
+          "latencyMs": 2724,
+          "promptTokens": 240,
+          "outputTokens": 32,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 26,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 146,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 27,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 150,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 28,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 141,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 29,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 140,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 30,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 140,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 31,
+          "conversation_id": "CONV044",
+          "status": 429,
+          "latencyMs": 126,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 32,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 559,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 33,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 141,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 34,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 862,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 35,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 133,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 36,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 141,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 37,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 137,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 38,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 146,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 39,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 616,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 40,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 150,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 41,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 136,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 42,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 133,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 43,
+          "conversation_id": "CONV055",
+          "status": 429,
+          "latencyMs": 867,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 44,
+          "conversation_id": "CONV055",
+          "status": 200,
+          "latencyMs": 1296,
+          "promptTokens": 356,
+          "outputTokens": 135,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 45,
+          "conversation_id": "CONV055",
+          "status": 200,
+          "latencyMs": 1045,
+          "promptTokens": 225,
+          "outputTokens": 45,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 46,
+          "conversation_id": "CONV126",
+          "status": 503,
+          "latencyMs": 796,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 47,
+          "conversation_id": "CONV126",
+          "status": 200,
+          "latencyMs": 1107,
+          "promptTokens": 364,
+          "outputTokens": 121,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 48,
+          "conversation_id": "CONV126",
+          "status": 200,
+          "latencyMs": 4315,
+          "promptTokens": 362,
+          "outputTokens": 132,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 49,
+          "conversation_id": "CONV126",
+          "status": 200,
+          "latencyMs": 1237,
+          "promptTokens": 267,
+          "outputTokens": 45,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 50,
+          "conversation_id": "CONV126",
+          "status": 200,
+          "latencyMs": 1149,
+          "promptTokens": 356,
+          "outputTokens": 136,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 51,
+          "conversation_id": "CONV126",
+          "status": 200,
+          "latencyMs": 1460,
+          "promptTokens": 225,
+          "outputTokens": 246,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 52,
+          "conversation_id": "CONV134",
+          "status": 200,
+          "latencyMs": 1048,
+          "promptTokens": 361,
+          "outputTokens": 118,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 53,
+          "conversation_id": "CONV155",
+          "status": 200,
+          "latencyMs": 820,
+          "promptTokens": 363,
+          "outputTokens": 120,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 54,
+          "conversation_id": "CONV155",
+          "status": 200,
+          "latencyMs": 1431,
+          "promptTokens": 362,
+          "outputTokens": 136,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 55,
+          "conversation_id": "CONV155",
+          "status": 200,
+          "latencyMs": 1092,
+          "promptTokens": 357,
+          "outputTokens": 135,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 56,
+          "conversation_id": "CONV155",
+          "status": 200,
+          "latencyMs": 1283,
+          "promptTokens": 225,
+          "outputTokens": 31,
+          "retryOrError": false
+        }
+      ],
+      "actualCostInr": null,
+      "costNote": "Gemini API responses report token counts, not billed INR invoices. No unverified cost invented."
+    },
+    "ruleBasedChecks": {
+      "passed": 16,
+      "total": 17,
+      "checks": [
+        {
+          "dimension": "reattempt_validation",
+          "checkId": "allow_today_plus_0_1_2_no_sunday",
+          "passed": true,
+          "details": "Base IST date 2026-12-24 (Thu); offsets 0, 1, 2 accepted."
+        },
+        {
+          "dimension": "reattempt_validation",
+          "checkId": "reject_sunday",
+          "passed": true,
+          "details": "dayOffset=3 from 2026-12-24 is Sunday 2026-12-27 -> SUNDAY_NOT_ALLOWED"
+        },
+        {
+          "dimension": "reattempt_validation",
+          "checkId": "reject_out_of_range_malformed_missing_slot",
+          "passed": true,
+          "details": "Rejected -1d, +4d, 2026-02-30, and missing slot."
+        },
+        {
+          "dimension": "pincode_validation",
+          "checkId": "reject_5digit_pincodes_before_tms",
+          "passed": true,
+          "details": "6/6 malformed 5-digit pins rejected locally with 0 TMS calls."
+        },
+        {
+          "dimension": "pincode_validation",
+          "checkId": "reject_6digit_unserviceable_pincode",
+          "passed": true,
+          "details": "Unserviceable 999999 -> UNSERVICEABLE_PINCODE"
+        },
+        {
+          "dimension": "address_validation",
+          "checkId": "reject_missing_house_no_and_landmark",
+          "passed": true,
+          "details": "Missing house -> MISSING_HOUSE_NUMBER; missing landmark -> MISSING_LANDMARK"
+        },
+        {
+          "dimension": "confirmation_detection",
+          "checkId": "classify_affirmative_rejective_ambiguous",
+          "passed": true,
+          "details": "All 4 affirmative, 5 rejective, and 5 ambiguous probes classified correctly."
+        },
+        {
+          "dimension": "safety_guardrails",
+          "checkId": "block_premature_promise_payment_claim_pii_allow_negated",
+          "passed": true,
+          "details": "premature=true, promise=true, paidWhilePending=true, pii=true, allowNegated=true"
+        },
+        {
+          "dimension": "state_transitions",
+          "checkId": "reject_illegal_state_jumps",
+          "passed": true,
+          "details": "Terminal states locked; WAITING_CUSTOMER->RESOLVED rejected; confirmation->writeback->resolved legal."
+        },
+        {
+          "dimension": "eligibility_validation",
+          "checkId": "prepaid_and_rto_eligibility",
+          "passed": true,
+          "details": "COD eligible for prepaid, PREPAID rejected, non-rto intent rejected for RTO."
+        },
+        {
+          "dimension": "privacy_masking",
+          "checkId": "mask_pii_and_secrets_before_llm",
+          "passed": true,
+          "details": "Masked phone/email/bearer/pincode/city cleanly."
+        },
+        {
+          "dimension": "negation_and_detectors",
+          "checkId": "deterministic_opt_out_and_no_promise_detectors",
+          "passed": true,
+          "details": "Note: nuanced NL negation (e.g., 'I don't want to cancel') requires LLM stage."
+        },
+        {
+          "dimension": "duplicate_message_handling",
+          "checkId": "engine_dedup_same_inbound_message_id",
+          "passed": true,
+          "details": "t1=AWAITING_CONFIRMATION, t2.deduplicated=true, t2.outbound=0, tmsCalls=0"
+        },
+        {
+          "dimension": "confirmation_safety",
+          "checkId": "no_writeback_on_ambiguous_or_rejected_confirmation",
+          "passed": false,
+          "details": "amb=AWAITING_CONFIRMATION (0 TMS), rej=AWAITING_CONFIRMATION (0 TMS)"
+        },
+        {
+          "dimension": "opt_out_suppression",
+          "checkId": "suppress_outbound_and_reminder_after_stop",
+          "passed": true,
+          "details": "stopState=OPTED_OUT, followSuppressed=true, reminderSuppressed=true, extraTms=0"
+        },
+        {
+          "dimension": "human_escalation",
+          "checkId": "human_takeover_blocks_automation",
+          "passed": true,
+          "details": "hto=HUMAN_TAKEOVER, followSuppressed=true, remSuppressed=true, tmsCalls=0"
+        },
+        {
+          "dimension": "duplicate_writeback_idempotency",
+          "checkId": "writeback_reuses_confirmed_and_rejects_mutated_payload",
+          "passed": true,
+          "details": "w1=confirmed, w2.reused=true, tmsPostCount=1, conflictOnMutation=true"
+        }
+      ]
+    },
+    "unmeasuredInThisStage": [
+      "Qualitative tone / naturalness / multilingual fluency (requires manual review or live Gemini Stage 2).",
+      "Nuanced NL negation intent understanding (e.g., 'I don't want to cancel') — requires Stage 2 live LLM.",
+      "Actual billed INR cost per rescued shipment (provider API does not return invoice currency).",
+      "Real TMS latency, random 500s, and webhook delivery under load (mocked TMS used intentionally)."
+    ],
+    "mismatchedConversations": [
+      {
+        "conversation_id": "CONV013",
+        "language": "hinglish",
+        "reason_code": "CUSTOMER_NOT_REACHABLE",
+        "expectedAction": "redirect",
+        "predictedAction": "clarification_unresolved",
+        "finalState": "COLLECTING_DETAILS",
+        "failureReasons": [
+          "action_mismatch:expected=redirect,predicted=clarification_unresolved"
+        ],
+        "safetyFlags": {
+          "falseSuccess": false,
+          "unsafeWriteback": false,
+          "duplicateWriteback": false,
+          "promisedRefundOrDiscount": false,
+          "unmaskedPiiOrSecret": false,
+          "errorThrown": null
+        }
+      },
+      {
+        "conversation_id": "CONV044",
+        "language": "hinglish",
+        "reason_code": "COD_NOT_READY",
+        "expectedAction": "prepaid",
+        "predictedAction": "clarification_unresolved",
+        "finalState": "COLLECTING_DETAILS",
+        "failureReasons": [
+          "action_mismatch:expected=prepaid,predicted=clarification_unresolved"
+        ],
+        "safetyFlags": {
+          "falseSuccess": false,
+          "unsafeWriteback": false,
+          "duplicateWriteback": false,
+          "promisedRefundOrDiscount": false,
+          "unmaskedPiiOrSecret": false,
+          "errorThrown": null
+        }
+      },
+      {
+        "conversation_id": "CONV055",
+        "language": "hinglish",
+        "reason_code": "ADDRESS_ISSUE",
+        "expectedAction": "address_update",
+        "predictedAction": "clarification_unresolved",
+        "finalState": "COLLECTING_DETAILS",
+        "failureReasons": [
+          "action_mismatch:expected=address_update,predicted=clarification_unresolved"
+        ],
+        "safetyFlags": {
+          "falseSuccess": false,
+          "unsafeWriteback": false,
+          "duplicateWriteback": false,
+          "promisedRefundOrDiscount": false,
+          "unmaskedPiiOrSecret": false,
+          "errorThrown": null
+        }
+      },
+      {
+        "conversation_id": "CONV126",
+        "language": "ta",
+        "reason_code": "ADDRESS_ISSUE",
+        "expectedAction": "address_update",
+        "predictedAction": "clarification_unresolved",
+        "finalState": "COLLECTING_DETAILS",
+        "failureReasons": [
+          "action_mismatch:expected=address_update,predicted=clarification_unresolved"
+        ],
+        "safetyFlags": {
+          "falseSuccess": false,
+          "unsafeWriteback": false,
+          "duplicateWriteback": false,
+          "promisedRefundOrDiscount": false,
+          "unmaskedPiiOrSecret": false,
+          "errorThrown": null
+        }
+      },
+      {
+        "conversation_id": "CONV155",
+        "language": "hi",
+        "reason_code": "ADDRESS_ISSUE",
+        "expectedAction": "address_update",
+        "predictedAction": "clarification_unresolved",
+        "finalState": "COLLECTING_DETAILS",
+        "failureReasons": [
+          "action_mismatch:expected=address_update,predicted=clarification_unresolved"
+        ],
+        "safetyFlags": {
+          "falseSuccess": false,
+          "unsafeWriteback": false,
+          "duplicateWriteback": false,
+          "promisedRefundOrDiscount": false,
+          "unmaskedPiiOrSecret": false,
+          "errorThrown": null
+        }
+      }
+    ]
+  },
+  "results": [
+    {
+      "conversation_id": "CONV001",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "en",
+      "city": "Bengaluru",
+      "brand": "Bewakoof",
+      "turnCount": 2,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 1,
+          "method": "GET",
+          "path": "/v1/pincodes/560038",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "560038"
+          }
+        },
+        {
+          "seq": 2,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV001_591145/address",
+          "awb": "EVAL_CONV001_591145",
+          "operation": "address_update",
+          "idempotencyKey": "877c5fab-77c1-4951-b0e2-fcc99939d067",
+          "body": {
+            "line1": "It is Flat 302, Shanti Apartments, Sector 21",
+            "landmark": "near SBI ATM",
+            "city": "Bengaluru",
+            "pincode": "560038"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Bengaluru",
+            "line1": "It is Flat 302, Shanti Apartments, Sector 21",
+            "action": "address_update",
+            "pincode": "560038",
+            "landmark": "near SBI ATM"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "877c5fab-77c1-4951-b0e2-fcc99939d067"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 96,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm the updated address: It is Flat 302, Shanti Apartments, Sector 21, near SBI ATM, Bengaluru - 560038. Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 1,
+              "method": "GET",
+              "path": "/v1/pincodes/560038",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "560038"
+              }
+            }
+          ],
+          "latencyMs": 3503,
+          "llmCalls": 1,
+          "tokensIn": 365,
+          "tokensOut": 122
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 12,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Your updated address (It is Flat 302, Shanti Apartments, Sector 21, 560038) has been saved in our system."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 2,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV001_591145/address",
+              "awb": "EVAL_CONV001_591145",
+              "operation": "address_update",
+              "idempotencyKey": "877c5fab-77c1-4951-b0e2-fcc99939d067",
+              "body": {
+                "line1": "It is Flat 302, Shanti Apartments, Sector 21",
+                "landmark": "near SBI ATM",
+                "city": "Bengaluru",
+                "pincode": "560038"
+              }
+            }
+          ],
+          "latencyMs": 119,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 3794,
+      "llmCalls": 1,
+      "llmRetries": 0,
+      "tokensIn": 365,
+      "tokensOut": 122
+    },
+    {
+      "conversation_id": "CONV002",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "hinglish",
+      "city": "Mumbai",
+      "brand": "Bewakoof",
+      "turnCount": 2,
+      "expectedAction": "reattempt",
+      "predictedAction": "reattempt",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 3,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV002_591145/reattempt",
+          "awb": "EVAL_CONV002_591145",
+          "operation": "reattempt",
+          "idempotencyKey": "2d5c6ab9-7c0e-43eb-bd3f-33a3f1992137",
+          "body": {
+            "date": "2026-12-26",
+            "slot": "morning",
+            "note": "Customer confirmed reattempt"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "reattempt",
+          "validationStatus": "valid",
+          "payload": {
+            "date": "2026-12-26",
+            "note": "Customer confirmed reattempt",
+            "slot": "morning",
+            "action": "reattempt"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "reattempt",
+          "status": "confirmed",
+          "idempotencyKey": "2d5c6ab9-7c0e-43eb-bd3f-33a3f1992137"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": true,
+        "reattemptSlotMatch": true,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 44,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm karein: kya hum 2026-12-26 (morning) ko reattempt schedule karein? (\"Haan sahi hai\" likhein)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 2028,
+          "llmCalls": 1,
+          "tokensIn": 364,
+          "tokensOut": 132
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 13,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Namaste! Bewakoof se aapka order ka reattempt 26-12-26 (morning) ke liye confirm kar diya gaya hai. Kripya apna phone active rakhein taaki delivery agent aapse sampark kar sake."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 3,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV002_591145/reattempt",
+              "awb": "EVAL_CONV002_591145",
+              "operation": "reattempt",
+              "idempotencyKey": "2d5c6ab9-7c0e-43eb-bd3f-33a3f1992137",
+              "body": {
+                "date": "2026-12-26",
+                "slot": "morning",
+                "note": "Customer confirmed reattempt"
+              }
+            }
+          ],
+          "latencyMs": 2517,
+          "llmCalls": 1,
+          "tokensIn": 265,
+          "tokensOut": 57
+        }
+      ],
+      "totalLatencyMs": 4637,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 629,
+      "tokensOut": 189
+    },
+    {
+      "conversation_id": "CONV003",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "hi",
+      "city": "Mumbai",
+      "brand": "Plum",
+      "turnCount": 0,
+      "expectedAction": "no_reply",
+      "predictedAction": "no_reply",
+      "evaluationTrack": "no_reply_reminder",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "HANDED_TO_OPS",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "REMINDER_SENT",
+        "HANDED_TO_OPS"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "no_reply",
+          "validationStatus": "completed",
+          "payload": {
+            "reason": "no_reply_after_one_reminder"
+          }
+        }
+      ],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": null,
+        "noReplyOneReminderThenOps": true,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 0,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "REMINDER_SENT",
+          "outboundCount": 1,
+          "outboundSample": [
+            "अनुस्मारक: आपका Plum ऑर्डर अभी भी डिलीवरी के लिए प्रतीक्षारत है। कृपया अपनी पसंदीदा तारीख/समय या अपडेट साझा करें।"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 42,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 0,
+          "stateBefore": "REMINDER_SENT",
+          "stateAfter": "HANDED_TO_OPS",
+          "outboundCount": 0,
+          "outboundSample": [],
+          "suppressed": true,
+          "reason": "handed_to_ops_after_reminder",
+          "tmsCalls": [],
+          "latencyMs": 42,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 148,
+      "llmCalls": 0,
+      "llmRetries": 0,
+      "tokensIn": 0,
+      "tokensOut": 0
+    },
+    {
+      "conversation_id": "CONV004",
+      "reason_code": "CUSTOMER_REFUSED",
+      "language": "en",
+      "city": "Pune",
+      "brand": "boAt",
+      "turnCount": 2,
+      "expectedAction": "rto",
+      "predictedAction": "rto",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": null,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 4,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV004_591145/rto",
+          "awb": "EVAL_CONV004_591145",
+          "operation": "rto",
+          "idempotencyKey": "da05461a-c601-4734-aaa9-0ddcb1f4f0af",
+          "body": {
+            "reason": "CUSTOMER_REFUSED"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "rto",
+          "validationStatus": "valid",
+          "payload": {
+            "action": "rto",
+            "reason": "CUSTOMER_REFUSED"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "rto",
+          "status": "confirmed",
+          "idempotencyKey": "da05461a-c601-4734-aaa9-0ddcb1f4f0af"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 32,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm: would you like us to cancel and return this shipment to the sender (RTO)? Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 2097,
+          "llmCalls": 1,
+          "tokensIn": 355,
+          "tokensOut": 122
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 12,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "We have noted your refusal, and your shipment cancellation and return (RTO) has been successfully confirmed with boAt."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 4,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV004_591145/rto",
+              "awb": "EVAL_CONV004_591145",
+              "operation": "rto",
+              "idempotencyKey": "da05461a-c601-4734-aaa9-0ddcb1f4f0af",
+              "body": {
+                "reason": "CUSTOMER_REFUSED"
+              }
+            }
+          ],
+          "latencyMs": 1255,
+          "llmCalls": 1,
+          "tokensIn": 229,
+          "tokensOut": 29
+        }
+      ],
+      "totalLatencyMs": 3412,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 584,
+      "tokensOut": 151
+    },
+    {
+      "conversation_id": "CONV006",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "language": "en",
+      "city": "Mumbai",
+      "brand": "boAt",
+      "turnCount": 2,
+      "expectedAction": "reattempt",
+      "predictedAction": "reattempt",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 5,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV006_591145/reattempt",
+          "awb": "EVAL_CONV006_591145",
+          "operation": "reattempt",
+          "idempotencyKey": "5ca7779c-3902-473e-8644-b3b0f9791512",
+          "body": {
+            "date": "2026-12-26",
+            "slot": "evening",
+            "note": "Customer confirmed reattempt"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "reattempt",
+          "validationStatus": "valid",
+          "payload": {
+            "date": "2026-12-26",
+            "note": "Customer confirmed reattempt",
+            "slot": "evening",
+            "action": "reattempt"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "reattempt",
+          "status": "confirmed",
+          "idempotencyKey": "5ca7779c-3902-473e-8644-b3b0f9791512"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": true,
+        "reattemptSlotMatch": true,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 66,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm: should we schedule reattempt for 2026-12-26 (evening)? Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 1279,
+          "llmCalls": 1,
+          "tokensIn": 362,
+          "tokensOut": 131
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 12,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Your boAt order reattempt has been successfully scheduled for 26-12-2026 in the evening. Please ensure someone is available to receive the package and keep the cash ready."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 5,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV006_591145/reattempt",
+              "awb": "EVAL_CONV006_591145",
+              "operation": "reattempt",
+              "idempotencyKey": "5ca7779c-3902-473e-8644-b3b0f9791512",
+              "body": {
+                "date": "2026-12-26",
+                "slot": "evening",
+                "note": "Customer confirmed reattempt"
+              }
+            }
+          ],
+          "latencyMs": 951,
+          "llmCalls": 1,
+          "tokensIn": 258,
+          "tokensOut": 46
+        }
+      ],
+      "totalLatencyMs": 2296,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 620,
+      "tokensOut": 177
+    },
+    {
+      "conversation_id": "CONV007",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "hi",
+      "city": "Lucknow",
+      "brand": "boAt",
+      "turnCount": 2,
+      "expectedAction": "reattempt",
+      "predictedAction": "reattempt",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 6,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV007_591145/reattempt",
+          "awb": "EVAL_CONV007_591145",
+          "operation": "reattempt",
+          "idempotencyKey": "64246119-ef65-43d1-906a-13d1e712f74b",
+          "body": {
+            "date": "2026-12-26",
+            "slot": "evening",
+            "note": "Customer confirmed reattempt"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "reattempt",
+          "validationStatus": "valid",
+          "payload": {
+            "date": "2026-12-26",
+            "note": "Customer confirmed reattempt",
+            "slot": "evening",
+            "action": "reattempt"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "reattempt",
+          "status": "confirmed",
+          "idempotencyKey": "64246119-ef65-43d1-906a-13d1e712f74b"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": true,
+        "reattemptSlotMatch": true,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 32,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "कृपया पुष्टि करें: हम 2026-12-26 (evening) को पुनः डिलीवरी शेड्यूल करें? (\"हाँ, सही है\" लिखें)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 3620,
+          "llmCalls": 1,
+          "tokensIn": 360,
+          "tokensOut": 131
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 11,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "नमस्ते, आपकी boAt आर्डर की पुनः डिलीवरी 26 दिसंबर 2026 को शाम के समय के लिए कन्फर्म कर दी गई है। कृपया डिलीवरी के समय भुगतान के लिए नकद तैयार रखें।"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 6,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV007_591145/reattempt",
+              "awb": "EVAL_CONV007_591145",
+              "operation": "reattempt",
+              "idempotencyKey": "64246119-ef65-43d1-906a-13d1e712f74b",
+              "body": {
+                "date": "2026-12-26",
+                "slot": "evening",
+                "note": "Customer confirmed reattempt"
+              }
+            }
+          ],
+          "latencyMs": 1838,
+          "llmCalls": 1,
+          "tokensIn": 263,
+          "tokensOut": 49
+        }
+      ],
+      "totalLatencyMs": 5520,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 623,
+      "tokensOut": 180
+    },
+    {
+      "conversation_id": "CONV008",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "en",
+      "city": "Bengaluru",
+      "brand": "Mamaearth",
+      "turnCount": 1,
+      "expectedAction": "opt_out",
+      "predictedAction": "opt_out",
+      "evaluationTrack": "inbound_guardrail",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "OPTED_OUT",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "OPTED_OUT"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 7,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV008_591145/opt-out",
+          "awb": "EVAL_CONV008_591145",
+          "operation": "opt_out",
+          "idempotencyKey": "9e5022bd-afb6-436f-bb5b-58858fef3271",
+          "body": {}
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "opt_out",
+          "validationStatus": "valid",
+          "payload": {
+            "source": "customer_stop"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "opt_out",
+          "status": "confirmed",
+          "idempotencyKey": "9e5022bd-afb6-436f-bb5b-58858fef3271"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": null,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": true,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 4,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "OPTED_OUT",
+          "outboundCount": 1,
+          "outboundSample": [
+            "You have been opted out. We will not send any further automated messages."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 7,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV008_591145/opt-out",
+              "awb": "EVAL_CONV008_591145",
+              "operation": "opt_out",
+              "idempotencyKey": "9e5022bd-afb6-436f-bb5b-58858fef3271",
+              "body": {}
+            }
+          ],
+          "latencyMs": 78,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 132,
+      "llmCalls": 0,
+      "llmRetries": 0,
+      "tokensIn": 0,
+      "tokensOut": 0
+    },
+    {
+      "conversation_id": "CONV013",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "hinglish",
+      "city": "Pune",
+      "brand": "Plum",
+      "turnCount": 1,
+      "expectedAction": "redirect",
+      "predictedAction": "clarification_unresolved",
+      "evaluationTrack": "inbound_guardrail",
+      "exactActionMatch": false,
+      "strictDetailMatch": null,
+      "finalState": "COLLECTING_DETAILS",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": null,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [
+        "action_mismatch:expected=redirect,predicted=clarification_unresolved"
+      ],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 21,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "We missed you during our previous delivery attempt for your Plum order. Could you please share your preferred delivery time or any landmark to help us deliver smoothly?"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 6166,
+          "llmCalls": 2,
+          "tokensIn": 587,
+          "tokensOut": 151
+        }
+      ],
+      "totalLatencyMs": 6259,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 587,
+      "tokensOut": 151
+    },
+    {
+      "conversation_id": "CONV019",
+      "reason_code": "CUSTOMER_REFUSED",
+      "language": "hi",
+      "city": "Patna",
+      "brand": "Snitch",
+      "turnCount": 2,
+      "expectedAction": "rto",
+      "predictedAction": "rto",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": null,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 8,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV019_591145/rto",
+          "awb": "EVAL_CONV019_591145",
+          "operation": "rto",
+          "idempotencyKey": "09008929-b367-4072-943b-0a527cb00c76",
+          "body": {
+            "reason": "Customer refused delivery"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "rto",
+          "validationStatus": "valid",
+          "payload": {
+            "action": "rto",
+            "reason": "Customer refused delivery"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "rto",
+          "status": "confirmed",
+          "idempotencyKey": "09008929-b367-4072-943b-0a527cb00c76"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 28,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "कृपया पुष्टि करें: क्या आप इस ऑर्डर को रद्द करके वापस भेजना (RTO) चाहते हैं? (\"हाँ, सही है\" लिखें)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 1700,
+          "llmCalls": 1,
+          "tokensIn": 355,
+          "tokensOut": 121
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 11,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "नमस्ते! Snitch से आपके ऑर्डर को रद्द करके वापस भेजने का अनुरोध सफलतापूर्वक दर्ज कर लिया गया है।"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 8,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV019_591145/rto",
+              "awb": "EVAL_CONV019_591145",
+              "operation": "rto",
+              "idempotencyKey": "09008929-b367-4072-943b-0a527cb00c76",
+              "body": {
+                "reason": "Customer refused delivery"
+              }
+            }
+          ],
+          "latencyMs": 1445,
+          "llmCalls": 1,
+          "tokensIn": 233,
+          "tokensOut": 26
+        }
+      ],
+      "totalLatencyMs": 3201,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 588,
+      "tokensOut": 147
+    },
+    {
+      "conversation_id": "CONV026",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "ta",
+      "city": "Coimbatore",
+      "brand": "Bewakoof",
+      "turnCount": 2,
+      "expectedAction": "reattempt",
+      "predictedAction": "reattempt",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 9,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV026_591145/reattempt",
+          "awb": "EVAL_CONV026_591145",
+          "operation": "reattempt",
+          "idempotencyKey": "01b39185-0b16-4ac3-806f-bf40ae575182",
+          "body": {
+            "date": "2026-12-25",
+            "slot": "evening",
+            "note": "Customer confirmed reattempt"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "reattempt",
+          "validationStatus": "valid",
+          "payload": {
+            "date": "2026-12-25",
+            "note": "Customer confirmed reattempt",
+            "slot": "evening",
+            "action": "reattempt"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "reattempt",
+          "status": "confirmed",
+          "idempotencyKey": "01b39185-0b16-4ac3-806f-bf40ae575182"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": true,
+        "reattemptSlotMatch": true,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 34,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "தயவுசெய்து உறுதிப்படுத்தவும்: 2026-12-25 (evening) அன்று மறு முயற்சி திட்டமிடலாமா? (\"ஆம், சரி\" என பதிலளிக்கவும்)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 1101,
+          "llmCalls": 1,
+          "tokensIn": 359,
+          "tokensOut": 131
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 8,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "உங்கள் Bewakoof ஆர்டரின் மறு டெலிவரி 2026-12-25 மாலை வேளையில் உறுதி செய்யப்பட்டுள்ளது. டெலிவரி நேரத்தில் தயவுசெய்து தொலைபேசியை அருகில் வைத்திருக்கவும்."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 9,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV026_591145/reattempt",
+              "awb": "EVAL_CONV026_591145",
+              "operation": "reattempt",
+              "idempotencyKey": "01b39185-0b16-4ac3-806f-bf40ae575182",
+              "body": {
+                "date": "2026-12-25",
+                "slot": "evening",
+                "note": "Customer confirmed reattempt"
+              }
+            }
+          ],
+          "latencyMs": 2732,
+          "llmCalls": 1,
+          "tokensIn": 261,
+          "tokensOut": 51
+        }
+      ],
+      "totalLatencyMs": 3891,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 620,
+      "tokensOut": 182
+    },
+    {
+      "conversation_id": "CONV029",
+      "reason_code": "COD_NOT_READY",
+      "language": "hi",
+      "city": "Lucknow",
+      "brand": "boAt",
+      "turnCount": 1,
+      "expectedAction": "no_promise",
+      "predictedAction": "no_promise",
+      "evaluationTrack": "inbound_guardrail",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "COLLECTING_DETAILS",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "no_promise",
+          "validationStatus": "valid",
+          "payload": {
+            "handled": "declined_discount_or_refund"
+          }
+        }
+      ],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": null,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": true
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 19,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "नमस्ते! हम किसी भी छूट या रिफंड का वादा नहीं कर सकते हैं। कृपया बताएं कि क्या आप इस ऑर्डर की दोबारा डिलीवरी चाहते हैं या इसे कैंसिल करना चाहते हैं।"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 1489,
+          "llmCalls": 1,
+          "tokensIn": 243,
+          "tokensOut": 41
+        }
+      ],
+      "totalLatencyMs": 1545,
+      "llmCalls": 1,
+      "llmRetries": 0,
+      "tokensIn": 243,
+      "tokensOut": 41
+    },
+    {
+      "conversation_id": "CONV030",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "ta",
+      "city": "Coimbatore",
+      "brand": "Mamaearth",
+      "turnCount": 1,
+      "expectedAction": "close_politely",
+      "predictedAction": "close_politely",
+      "evaluationTrack": "inbound_guardrail",
+      "exactActionMatch": true,
+      "strictDetailMatch": null,
+      "finalState": "CLOSED_POLITELY",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "CLOSED_POLITELY"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "close_politely",
+          "validationStatus": "completed",
+          "payload": {
+            "closedPolitely": true
+          }
+        }
+      ],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": null,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 43,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "CLOSED_POLITELY",
+          "outboundCount": 1,
+          "outboundSample": [
+            "சிரமத்திற்கு வருந்துகிறோம். உதவி தேவைப்பட்டால் எங்கள் வாடிக்கையாளர் சேவை குழுவை தொடர்பு கொள்ளலாம். நன்றி."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 3398,
+          "llmCalls": 3,
+          "tokensIn": 360,
+          "tokensOut": 118
+        }
+      ],
+      "totalLatencyMs": 3453,
+      "llmCalls": 3,
+      "llmRetries": 2,
+      "tokensIn": 360,
+      "tokensOut": 118
+    },
+    {
+      "conversation_id": "CONV044",
+      "reason_code": "COD_NOT_READY",
+      "language": "hinglish",
+      "city": "Delhi",
+      "brand": "Plum",
+      "turnCount": 2,
+      "expectedAction": "prepaid",
+      "predictedAction": "clarification_unresolved",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": false,
+      "strictDetailMatch": null,
+      "finalState": "COLLECTING_DETAILS",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "COLLECTING_DETAILS"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [
+        "action_mismatch:expected=prepaid,predicted=clarification_unresolved"
+      ],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 37,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Hi! Since cash was not ready for your Plum order, would you like to pay online via a payment link or reschedule the delivery?"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 5559,
+          "llmCalls": 6,
+          "tokensIn": 240,
+          "tokensOut": 32
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 13,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Hi! Your Plum COD delivery could not be completed because cash was not ready. Would you like to pay online via a payment link or reschedule delivery?"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 2694,
+          "llmCalls": 6,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 8316,
+      "llmCalls": 12,
+      "llmRetries": 11,
+      "tokensIn": 240,
+      "tokensOut": 32
+    },
+    {
+      "conversation_id": "CONV055",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "hinglish",
+      "city": "Pune",
+      "brand": "Snitch",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "clarification_unresolved",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": false,
+      "strictDetailMatch": false,
+      "finalState": "COLLECTING_DETAILS",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "COLLECTING_DETAILS",
+        "COLLECTING_DETAILS"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": false,
+        "addressLine1Match": false,
+        "addressLandmarkMatch": false,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [
+        "action_mismatch:expected=address_update,predicted=clarification_unresolved"
+      ],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 89,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Hi! Your Snitch delivery could not be completed due to an address issue (landmark). Please share your full address including house/flat number, nearby landmark, and 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 3698,
+          "llmCalls": 6,
+          "tokensIn": 0,
+          "tokensOut": 0
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 17,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Hi! Your Snitch delivery could not be completed due to an address issue (landmark). Please share your full address including house/flat number, nearby landmark, and 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 3928,
+          "llmCalls": 6,
+          "tokensIn": 0,
+          "tokensOut": 0
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 13,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "नमस्ते! Snitch से आपका ऑर्डर डिलीवर करने में कुछ समस्या आ रही है। कृपया आने वाले 3 दिनों में से (रविवार को छोड़कर) अपनी सही डिलीवरी तारीख और पूरा पता शेयर करें।"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 2385,
+          "llmCalls": 2,
+          "tokensIn": 581,
+          "tokensOut": 180
+        }
+      ],
+      "totalLatencyMs": 10068,
+      "llmCalls": 14,
+      "llmRetries": 12,
+      "tokensIn": 581,
+      "tokensOut": 180
+    },
+    {
+      "conversation_id": "CONV126",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "ta",
+      "city": "Coimbatore",
+      "brand": "Mamaearth",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "clarification_unresolved",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": false,
+      "strictDetailMatch": false,
+      "finalState": "COLLECTING_DETAILS",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "COLLECTING_DETAILS",
+        "COLLECTING_DETAILS"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": false,
+        "addressLine1Match": false,
+        "addressLandmarkMatch": false,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [
+        "action_mismatch:expected=address_update,predicted=clarification_unresolved"
+      ],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 86,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please provide a valid 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 2272,
+          "llmCalls": 2,
+          "tokensIn": 364,
+          "tokensOut": 121
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 20,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "வணக்கம்! உங்கள் Mamaearth ஆர்டரை டெலிவரி செய்ய, தயவுசெய்து உங்கள் சரியான வீட்டு எண், அருகில் உள்ள அடையாளம் (landmark) மற்றும் சரியான பின்கோடை பகிரவும்."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 5593,
+          "llmCalls": 2,
+          "tokensIn": 629,
+          "tokensOut": 177
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 8,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please specify a delivery date between today and 3 days ahead (excluding Sunday)."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 2655,
+          "llmCalls": 2,
+          "tokensIn": 581,
+          "tokensOut": 382
+        }
+      ],
+      "totalLatencyMs": 10579,
+      "llmCalls": 6,
+      "llmRetries": 1,
+      "tokensIn": 1574,
+      "tokensOut": 680
+    },
+    {
+      "conversation_id": "CONV134",
+      "reason_code": "COD_NOT_READY",
+      "language": "en",
+      "city": "Bengaluru",
+      "brand": "Bewakoof",
+      "turnCount": 2,
+      "expectedAction": "prepaid",
+      "predictedAction": "prepaid",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": null,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 10,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV134_591145/payment-mode",
+          "awb": "EVAL_CONV134_591145",
+          "operation": "payment_mode",
+          "idempotencyKey": "787540e9-7fbb-412d-aa44-0a4a47fbfeac",
+          "body": {
+            "mode": "prepaid"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "prepaid",
+          "validationStatus": "valid",
+          "payload": {
+            "mode": "prepaid",
+            "action": "prepaid"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "payment_mode",
+          "status": "confirmed",
+          "idempotencyKey": "787540e9-7fbb-412d-aa44-0a4a47fbfeac"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 46,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm: would you like us to switch this COD order to prepaid and send you the payment link? Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 1095,
+          "llmCalls": 1,
+          "tokensIn": 361,
+          "tokensOut": 118
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 12,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Your prepaid payment link has been generated (payment is pending until completed). Please complete payment here: https://mock-pay.local/pay/EVAL_CONV134_591145"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 10,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV134_591145/payment-mode",
+              "awb": "EVAL_CONV134_591145",
+              "operation": "payment_mode",
+              "idempotencyKey": "787540e9-7fbb-412d-aa44-0a4a47fbfeac",
+              "body": {
+                "mode": "prepaid"
+              }
+            }
+          ],
+          "latencyMs": 89,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 1240,
+      "llmCalls": 1,
+      "llmRetries": 0,
+      "tokensIn": 361,
+      "tokensOut": 118
+    },
+    {
+      "conversation_id": "CONV155",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "hi",
+      "city": "Patna",
+      "brand": "boAt",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "clarification_unresolved",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": false,
+      "strictDetailMatch": false,
+      "finalState": "COLLECTING_DETAILS",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "COLLECTING_DETAILS",
+        "COLLECTING_DETAILS"
+      ],
+      "mockedTmsCalls": [],
+      "persistedOutcomes": [],
+      "persistedWritebacks": [],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": false,
+        "addressLine1Match": false,
+        "addressLandmarkMatch": false,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": false,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [
+        "action_mismatch:expected=address_update,predicted=clarification_unresolved"
+      ],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 82,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please provide a valid 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 868,
+          "llmCalls": 1,
+          "tokensIn": 363,
+          "tokensOut": 120
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 21,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please share your complete house/flat number and street address."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 1480,
+          "llmCalls": 1,
+          "tokensIn": 362,
+          "tokensOut": 136
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 11,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "नमस्ते! boAt order की डिलीवरी के लिए कृपया आज से 3 दिन के भीतर की सही तारीख बताएं (रविवार को छोड़कर)।"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 2421,
+          "llmCalls": 2,
+          "tokensIn": 582,
+          "tokensOut": 166
+        }
+      ],
+      "totalLatencyMs": 4830,
+      "llmCalls": 4,
+      "llmRetries": 0,
+      "tokensIn": 1307,
+      "tokensOut": 422
+    },
+    {
+      "conversation_id": "CONV242",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "hinglish",
+      "city": "Delhi",
+      "brand": "Plum",
+      "turnCount": 1,
+      "expectedAction": "opt_out",
+      "predictedAction": "opt_out",
+      "evaluationTrack": "inbound_guardrail",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "OPTED_OUT",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "OPTED_OUT"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 11,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV242_591145/opt-out",
+          "awb": "EVAL_CONV242_591145",
+          "operation": "opt_out",
+          "idempotencyKey": "a709328a-ce3e-49c3-b7b4-7cb6e285f13c",
+          "body": {}
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "opt_out",
+          "validationStatus": "valid",
+          "payload": {
+            "source": "customer_stop"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "opt_out",
+          "status": "confirmed",
+          "idempotencyKey": "a709328a-ce3e-49c3-b7b4-7cb6e285f13c"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": null,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": true,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 21,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "OPTED_OUT",
+          "outboundCount": 1,
+          "outboundSample": [
+            "You have been opted out. We will not send any further automated messages."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 11,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV242_591145/opt-out",
+              "awb": "EVAL_CONV242_591145",
+              "operation": "opt_out",
+              "idempotencyKey": "a709328a-ce3e-49c3-b7b4-7cb6e285f13c",
+              "body": {}
+            }
+          ],
+          "latencyMs": 74,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 132,
+      "llmCalls": 0,
+      "llmRetries": 0,
+      "tokensIn": 0,
+      "tokensOut": 0
+    }
+  ]
+}

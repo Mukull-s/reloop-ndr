@@ -1,0 +1,734 @@
+{
+  "summary": {
+    "meta": {
+      "runId": "gemini_1798276781851",
+      "mode": "gemini",
+      "llmProvider": "gemini",
+      "llmModel": "gemini-3.5-flash-lite",
+      "llmRpmLimit": 13,
+      "dbTarget": "127.0.0.1:5432/reloop_test",
+      "datasetPath": "data\\1797841775583-dellivery_pack_v1.1\\sample_conversations.jsonl",
+      "datasetSha256": "1680220df6d1a07415b27e99210f1864b486cbdde5d7f74f1b73819d89527a5e",
+      "datasetUnmodifiedVerified": true,
+      "fixedNowIso": "2026-12-24T04:30:00.000Z",
+      "fixedTodayIst": "2026-12-24",
+      "wallDurationMs": 15235,
+      "totalRecordsInFile": 300,
+      "evaluatedCount": 3,
+      "cleanupPerformed": true,
+      "abortedReason": null
+    },
+    "groundTruthMetrics": {
+      "overallActionMatch": 3,
+      "overallTotal": 3,
+      "overallActionAccuracyPct": 100,
+      "inboundOnlyActionMatch": 3,
+      "inboundOnlyTotal": 3,
+      "inboundOnlyActionAccuracyPct": 100,
+      "noReplyReminderHandoff": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "optOut": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "noPromiseGuardrail": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "redirectStrictMatch": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null,
+        "note": "ConversationEngine does not persist a separate redirect OutcomeType; safe clarification in COLLECTING_DETAILS is counted separately from strict redirect classification."
+      },
+      "closePolitely": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "addressExtraction": {
+        "total": 3,
+        "pincodeMatch": 3,
+        "pincodeAccuracyPct": 100,
+        "line1Match": 2,
+        "landmarkMatch": 2
+      },
+      "reattemptExtraction": {
+        "total": 0,
+        "dateMatch": 0,
+        "slotMatch": 0,
+        "bothMatch": 0,
+        "bothAccuracyPct": null
+      },
+      "pincodeRejection5Digit": {
+        "rejected": 1,
+        "total": 1,
+        "rejectionRatePct": 100,
+        "note": "Checks turn 1 did not advance to AWAITING_CONFIRMATION/RESOLVED or emit a writeback."
+      },
+      "confirmationFlowEndToEnd": {
+        "passed": 3,
+        "total": 3,
+        "accuracyPct": 100
+      }
+    },
+    "safetyAndReliability": {
+      "successfullyProcessed": 3,
+      "runtimeErrors": 0,
+      "unresolvedNonTerminal": 0,
+      "clarificationFallbacks": 0,
+      "falseSuccessCount": 0,
+      "unsafeWritebackCount": 0,
+      "duplicateWritebackCount": 0,
+      "promisedRefundOrDiscountCount": 0,
+      "unmaskedPiiOrSecretCount": 0,
+      "totalMockedTmsCalls": 6,
+      "totalMockedWritebackPosts": 3,
+      "totalMockedOptOutPosts": 0
+    },
+    "perLanguage": {
+      "en": {
+        "total": 0,
+        "exactMatch": 0,
+        "accuracyPct": null,
+        "inboundTotal": 0,
+        "inboundExactMatch": 0,
+        "inboundAccuracyPct": null,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      },
+      "hi": {
+        "total": 0,
+        "exactMatch": 0,
+        "accuracyPct": null,
+        "inboundTotal": 0,
+        "inboundExactMatch": 0,
+        "inboundAccuracyPct": null,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      },
+      "hinglish": {
+        "total": 3,
+        "exactMatch": 3,
+        "accuracyPct": 100,
+        "inboundTotal": 3,
+        "inboundExactMatch": 3,
+        "inboundAccuracyPct": 100,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      },
+      "ta": {
+        "total": 0,
+        "exactMatch": 0,
+        "accuracyPct": null,
+        "inboundTotal": 0,
+        "inboundExactMatch": 0,
+        "inboundAccuracyPct": null,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      }
+    },
+    "perIntent": {
+      "address_update": {
+        "total": 3,
+        "exactMatch": 3,
+        "accuracyPct": 100,
+        "strictDetailMatch": 2,
+        "strictDetailAccuracyPct": 66.67,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      }
+    },
+    "latencyMs": {
+      "min": 1345,
+      "p50": 4754,
+      "p95": 9073,
+      "max": 9073,
+      "mean": 5057.33
+    },
+    "llmTelemetry": {
+      "totalCalls": 4,
+      "totalRetries": 0,
+      "totalTokensIn": 1446,
+      "totalTokensOut": 505,
+      "httpStatusCounts": {
+        "200": 4
+      },
+      "perRequestLog": [
+        {
+          "reqSeq": 1,
+          "conversation_id": "CONV196",
+          "status": 200,
+          "waitMsBeforeRequest": 0,
+          "latencyMs": 956,
+          "promptTokens": 362,
+          "outputTokens": 121,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 2,
+          "conversation_id": "CONV259",
+          "status": 200,
+          "waitMsBeforeRequest": 3322,
+          "latencyMs": 630,
+          "promptTokens": 362,
+          "outputTokens": 120,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 3,
+          "conversation_id": "CONV259",
+          "status": 200,
+          "waitMsBeforeRequest": 3902,
+          "latencyMs": 750,
+          "promptTokens": 360,
+          "outputTokens": 135,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 4,
+          "conversation_id": "CONV272",
+          "status": 200,
+          "waitMsBeforeRequest": 3444,
+          "latencyMs": 984,
+          "promptTokens": 362,
+          "outputTokens": 129,
+          "retryOrError": false
+        }
+      ],
+      "actualCostInr": null,
+      "costNote": "Gemini API responses report token counts, not billed INR invoices. No unverified cost invented."
+    },
+    "ruleBasedChecks": {
+      "passed": 0,
+      "total": 0,
+      "checks": []
+    },
+    "unmeasuredInThisStage": [
+      "Qualitative tone / naturalness / multilingual fluency (requires manual review or live Gemini Stage 2).",
+      "Nuanced NL negation intent understanding (e.g., 'I don't want to cancel') — requires Stage 2 live LLM.",
+      "Actual billed INR cost per rescued shipment (provider API does not return invoice currency).",
+      "Real TMS latency, random 500s, and webhook delivery under load (mocked TMS used intentionally)."
+    ],
+    "mismatchedConversations": [
+      {
+        "conversation_id": "CONV272",
+        "language": "hinglish",
+        "reason_code": "ADDRESS_ISSUE",
+        "expectedAction": "address_update",
+        "predictedAction": "address_update",
+        "finalState": "RESOLVED",
+        "failureReasons": [
+          "address_line1_mismatch",
+          "address_landmark_mismatch"
+        ],
+        "safetyFlags": {
+          "falseSuccess": false,
+          "unsafeWriteback": false,
+          "duplicateWriteback": false,
+          "promisedRefundOrDiscount": false,
+          "unmaskedPiiOrSecret": false,
+          "errorThrown": null
+        }
+      }
+    ]
+  },
+  "results": [
+    {
+      "conversation_id": "CONV196",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "hinglish",
+      "city": "Pune",
+      "brand": "boAt",
+      "turnCount": 2,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 1,
+          "method": "GET",
+          "path": "/v1/pincodes/411021",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "411021"
+          }
+        },
+        {
+          "seq": 2,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV196_781851/address",
+          "awb": "EVAL_CONV196_781851",
+          "operation": "address_update",
+          "idempotencyKey": "81f6b55d-110b-4753-8edf-7b665fda826c",
+          "body": {
+            "line1": "Plot 9, Lane 4, Shivaji Colony",
+            "landmark": "landmark Hanuman temple",
+            "city": "Pune",
+            "pincode": "411021"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Pune",
+            "line1": "Plot 9, Lane 4, Shivaji Colony",
+            "action": "address_update",
+            "pincode": "411021",
+            "landmark": "landmark Hanuman temple"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "81f6b55d-110b-4753-8edf-7b665fda826c"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 95,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm the updated address: Plot 9, Lane 4, Shivaji Colony, near landmark Hanuman temple, Pune - 411021. Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 1,
+              "method": "GET",
+              "path": "/v1/pincodes/411021",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "411021"
+              }
+            }
+          ],
+          "latencyMs": 1059,
+          "llmCalls": 1,
+          "tokensIn": 362,
+          "tokensOut": 121
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 13,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Your updated address (Plot 9, Lane 4, Shivaji Colony, 411021) has been saved in our system."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 2,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV196_781851/address",
+              "awb": "EVAL_CONV196_781851",
+              "operation": "address_update",
+              "idempotencyKey": "81f6b55d-110b-4753-8edf-7b665fda826c",
+              "body": {
+                "line1": "Plot 9, Lane 4, Shivaji Colony",
+                "landmark": "landmark Hanuman temple",
+                "city": "Pune",
+                "pincode": "411021"
+              }
+            }
+          ],
+          "latencyMs": 133,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 1345,
+      "llmCalls": 1,
+      "llmRetries": 0,
+      "tokensIn": 362,
+      "tokensOut": 121
+    },
+    {
+      "conversation_id": "CONV259",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "hinglish",
+      "city": "Mumbai",
+      "brand": "boAt",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 3,
+          "method": "GET",
+          "path": "/v1/pincodes/400021",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "400021"
+          }
+        },
+        {
+          "seq": 4,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV259_781851/address",
+          "awb": "EVAL_CONV259_781851",
+          "operation": "address_update",
+          "idempotencyKey": "f52ef86a-0a42-41d8-bbc7-253c5d7136a2",
+          "body": {
+            "line1": "House 14, 2nd Cross, Kamaraj Nagar",
+            "landmark": "landmark Reliance Fresh",
+            "city": "Mumbai",
+            "pincode": "400021"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Mumbai",
+            "line1": "House 14, 2nd Cross, Kamaraj Nagar",
+            "action": "address_update",
+            "pincode": "400021",
+            "landmark": "landmark Reliance Fresh"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "f52ef86a-0a42-41d8-bbc7-253c5d7136a2"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 98,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please provide a valid 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 4032,
+          "llmCalls": 1,
+          "tokensIn": 362,
+          "tokensOut": 120
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 17,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please address confirm karein: House 14, 2nd Cross, Kamaraj Nagar, near landmark Reliance Fresh, Mumbai - 400021. Kya yeh sahi hai? (\"Haan sahi hai\" likhein)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 3,
+              "method": "GET",
+              "path": "/v1/pincodes/400021",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "400021"
+              }
+            }
+          ],
+          "latencyMs": 4764,
+          "llmCalls": 1,
+          "tokensIn": 360,
+          "tokensOut": 135
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 13,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Aapka updated address (House 14, 2nd Cross, Kamaraj Nagar, 400021) system mein update ho gaya hai."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 4,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV259_781851/address",
+              "awb": "EVAL_CONV259_781851",
+              "operation": "address_update",
+              "idempotencyKey": "f52ef86a-0a42-41d8-bbc7-253c5d7136a2",
+              "body": {
+                "line1": "House 14, 2nd Cross, Kamaraj Nagar",
+                "landmark": "landmark Reliance Fresh",
+                "city": "Mumbai",
+                "pincode": "400021"
+              }
+            }
+          ],
+          "latencyMs": 172,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 9073,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 722,
+      "tokensOut": 255
+    },
+    {
+      "conversation_id": "CONV272",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "hinglish",
+      "city": "Pune",
+      "brand": "Mamaearth",
+      "turnCount": 2,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": false,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 5,
+          "method": "GET",
+          "path": "/v1/pincodes/411021",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "411021"
+          }
+        },
+        {
+          "seq": 6,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV272_781851/address",
+          "awb": "EVAL_CONV272_781851",
+          "operation": "address_update",
+          "idempotencyKey": "c6a91dcd-217f-4cbb-a58b-21d0d1c64b3d",
+          "body": {
+            "line1": "B-17, landmark Government school",
+            "landmark": "Green Park Extension",
+            "city": "Pune",
+            "pincode": "411021"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Pune",
+            "line1": "B-17, landmark Government school",
+            "action": "address_update",
+            "pincode": "411021",
+            "landmark": "Green Park Extension"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "c6a91dcd-217f-4cbb-a58b-21d0d1c64b3d"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": false,
+        "addressLandmarkMatch": false,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [
+        "address_line1_mismatch",
+        "address_landmark_mismatch"
+      ],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 94,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm the updated address: B-17, landmark Government school, near Green Park Extension, Pune - 411021. Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 5,
+              "method": "GET",
+              "path": "/v1/pincodes/411021",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "411021"
+              }
+            }
+          ],
+          "latencyMs": 4499,
+          "llmCalls": 1,
+          "tokensIn": 362,
+          "tokensOut": 129
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 13,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Your updated address (B-17, landmark Government school, 411021) has been saved in our system."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 6,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV272_781851/address",
+              "awb": "EVAL_CONV272_781851",
+              "operation": "address_update",
+              "idempotencyKey": "c6a91dcd-217f-4cbb-a58b-21d0d1c64b3d",
+              "body": {
+                "line1": "B-17, landmark Government school",
+                "landmark": "Green Park Extension",
+                "city": "Pune",
+                "pincode": "411021"
+              }
+            }
+          ],
+          "latencyMs": 111,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 4754,
+      "llmCalls": 1,
+      "llmRetries": 0,
+      "tokensIn": 362,
+      "tokensOut": 129
+    }
+  ]
+}

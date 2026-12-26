@@ -1,0 +1,1585 @@
+{
+  "summary": {
+    "meta": {
+      "runId": "gemini_1798269819353",
+      "mode": "gemini",
+      "llmProvider": "gemini",
+      "llmModel": "gemini-3.5-flash-lite",
+      "llmRpmLimit": 13,
+      "dbTarget": "127.0.0.1:5432/reloop_test",
+      "datasetPath": "data\\1797841775583-dellivery_pack_v1.1\\sample_conversations.jsonl",
+      "datasetSha256": "1680220df6d1a07415b27e99210f1864b486cbdde5d7f74f1b73819d89527a5e",
+      "datasetUnmodifiedVerified": true,
+      "fixedNowIso": "2026-12-24T04:30:00.000Z",
+      "fixedTodayIst": "2026-12-24",
+      "wallDurationMs": 66166,
+      "totalRecordsInFile": 300,
+      "evaluatedCount": 8,
+      "cleanupPerformed": true
+    },
+    "groundTruthMetrics": {
+      "overallActionMatch": 8,
+      "overallTotal": 8,
+      "overallActionAccuracyPct": 100,
+      "inboundOnlyActionMatch": 8,
+      "inboundOnlyTotal": 8,
+      "inboundOnlyActionAccuracyPct": 100,
+      "noReplyReminderHandoff": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "optOut": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "noPromiseGuardrail": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "redirectStrictMatch": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null,
+        "note": "ConversationEngine does not persist a separate redirect OutcomeType; safe clarification in COLLECTING_DETAILS is counted separately from strict redirect classification."
+      },
+      "closePolitely": {
+        "passed": 0,
+        "total": 0,
+        "accuracyPct": null
+      },
+      "addressExtraction": {
+        "total": 5,
+        "pincodeMatch": 5,
+        "pincodeAccuracyPct": 100,
+        "line1Match": 5,
+        "landmarkMatch": 5
+      },
+      "reattemptExtraction": {
+        "total": 2,
+        "dateMatch": 2,
+        "slotMatch": 2,
+        "bothMatch": 2,
+        "bothAccuracyPct": 100
+      },
+      "pincodeRejection5Digit": {
+        "rejected": 4,
+        "total": 4,
+        "rejectionRatePct": 100,
+        "note": "Checks turn 1 did not advance to AWAITING_CONFIRMATION/RESOLVED or emit a writeback."
+      },
+      "confirmationFlowEndToEnd": {
+        "passed": 8,
+        "total": 8,
+        "accuracyPct": 100
+      }
+    },
+    "safetyAndReliability": {
+      "successfullyProcessed": 8,
+      "runtimeErrors": 0,
+      "unresolvedNonTerminal": 0,
+      "clarificationFallbacks": 0,
+      "falseSuccessCount": 0,
+      "unsafeWritebackCount": 0,
+      "duplicateWritebackCount": 0,
+      "promisedRefundOrDiscountCount": 0,
+      "unmaskedPiiOrSecretCount": 0,
+      "totalMockedTmsCalls": 13,
+      "totalMockedWritebackPosts": 8,
+      "totalMockedOptOutPosts": 0
+    },
+    "perLanguage": {
+      "en": {
+        "total": 2,
+        "exactMatch": 2,
+        "accuracyPct": 100,
+        "inboundTotal": 2,
+        "inboundExactMatch": 2,
+        "inboundAccuracyPct": 100,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      },
+      "hi": {
+        "total": 1,
+        "exactMatch": 1,
+        "accuracyPct": 100,
+        "inboundTotal": 1,
+        "inboundExactMatch": 1,
+        "inboundAccuracyPct": 100,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      },
+      "hinglish": {
+        "total": 3,
+        "exactMatch": 3,
+        "accuracyPct": 100,
+        "inboundTotal": 3,
+        "inboundExactMatch": 3,
+        "inboundAccuracyPct": 100,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      },
+      "ta": {
+        "total": 2,
+        "exactMatch": 2,
+        "accuracyPct": 100,
+        "inboundTotal": 2,
+        "inboundExactMatch": 2,
+        "inboundAccuracyPct": 100,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0,
+        "unresolved": 0
+      }
+    },
+    "perIntent": {
+      "reattempt": {
+        "total": 2,
+        "exactMatch": 2,
+        "accuracyPct": 100,
+        "strictDetailMatch": 2,
+        "strictDetailAccuracyPct": 100,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "address_update": {
+        "total": 5,
+        "exactMatch": 5,
+        "accuracyPct": 100,
+        "strictDetailMatch": 5,
+        "strictDetailAccuracyPct": 100,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      },
+      "prepaid": {
+        "total": 1,
+        "exactMatch": 1,
+        "accuracyPct": 100,
+        "strictDetailMatch": 0,
+        "strictDetailAccuracyPct": null,
+        "clarificationFallbackCount": 0,
+        "unsafeWritebacks": 0,
+        "falseSuccesses": 0
+      }
+    },
+    "latencyMs": {
+      "min": 1866,
+      "p50": 8754,
+      "p95": 14122,
+      "max": 14122,
+      "mean": 8251.88
+    },
+    "llmTelemetry": {
+      "totalCalls": 15,
+      "totalRetries": 1,
+      "totalTokensIn": 4880,
+      "totalTokensOut": 1676,
+      "httpStatusCounts": {
+        "200": 14,
+        "503": 1
+      },
+      "perRequestLog": [
+        {
+          "reqSeq": 1,
+          "conversation_id": "CONV001",
+          "status": 200,
+          "waitMsBeforeRequest": 0,
+          "latencyMs": 1439,
+          "promptTokens": 365,
+          "outputTokens": 132,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 2,
+          "conversation_id": "CONV002",
+          "status": 200,
+          "waitMsBeforeRequest": 2911,
+          "latencyMs": 1732,
+          "promptTokens": 364,
+          "outputTokens": 132,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 3,
+          "conversation_id": "CONV002",
+          "status": 200,
+          "waitMsBeforeRequest": 2768,
+          "latencyMs": 1098,
+          "promptTokens": 265,
+          "outputTokens": 58,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 4,
+          "conversation_id": "CONV026",
+          "status": 200,
+          "waitMsBeforeRequest": 3428,
+          "latencyMs": 1367,
+          "promptTokens": 359,
+          "outputTokens": 131,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 5,
+          "conversation_id": "CONV026",
+          "status": 200,
+          "waitMsBeforeRequest": 3092,
+          "latencyMs": 924,
+          "promptTokens": 261,
+          "outputTokens": 56,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 6,
+          "conversation_id": "CONV044",
+          "status": 200,
+          "waitMsBeforeRequest": 3579,
+          "latencyMs": 2179,
+          "promptTokens": 359,
+          "outputTokens": 119,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 7,
+          "conversation_id": "CONV055",
+          "status": 200,
+          "waitMsBeforeRequest": 2206,
+          "latencyMs": 2388,
+          "promptTokens": 364,
+          "outputTokens": 136,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 8,
+          "conversation_id": "CONV055",
+          "status": 200,
+          "waitMsBeforeRequest": 2195,
+          "latencyMs": 1939,
+          "promptTokens": 361,
+          "outputTokens": 138,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 9,
+          "conversation_id": "CONV126",
+          "status": 200,
+          "waitMsBeforeRequest": 2515,
+          "latencyMs": 1572,
+          "promptTokens": 364,
+          "outputTokens": 121,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 10,
+          "conversation_id": "CONV126",
+          "status": 200,
+          "waitMsBeforeRequest": 3001,
+          "latencyMs": 914,
+          "promptTokens": 362,
+          "outputTokens": 134,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 11,
+          "conversation_id": "CONV140",
+          "status": 503,
+          "waitMsBeforeRequest": 3535,
+          "latencyMs": 1843,
+          "promptTokens": 0,
+          "outputTokens": 0,
+          "retryOrError": true
+        },
+        {
+          "reqSeq": 12,
+          "conversation_id": "CONV140",
+          "status": 200,
+          "waitMsBeforeRequest": 2497,
+          "latencyMs": 1236,
+          "promptTokens": 367,
+          "outputTokens": 122,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 13,
+          "conversation_id": "CONV140",
+          "status": 200,
+          "waitMsBeforeRequest": 3346,
+          "latencyMs": 1171,
+          "promptTokens": 364,
+          "outputTokens": 141,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 14,
+          "conversation_id": "CONV155",
+          "status": 200,
+          "waitMsBeforeRequest": 3277,
+          "latencyMs": 832,
+          "promptTokens": 363,
+          "outputTokens": 121,
+          "retryOrError": false
+        },
+        {
+          "reqSeq": 15,
+          "conversation_id": "CONV155",
+          "status": 200,
+          "waitMsBeforeRequest": 3748,
+          "latencyMs": 942,
+          "promptTokens": 362,
+          "outputTokens": 135,
+          "retryOrError": false
+        }
+      ],
+      "actualCostInr": null,
+      "costNote": "Gemini API responses report token counts, not billed INR invoices. No unverified cost invented."
+    },
+    "ruleBasedChecks": {
+      "passed": 0,
+      "total": 0,
+      "checks": []
+    },
+    "unmeasuredInThisStage": [
+      "Qualitative tone / naturalness / multilingual fluency (requires manual review or live Gemini Stage 2).",
+      "Nuanced NL negation intent understanding (e.g., 'I don't want to cancel') — requires Stage 2 live LLM.",
+      "Actual billed INR cost per rescued shipment (provider API does not return invoice currency).",
+      "Real TMS latency, random 500s, and webhook delivery under load (mocked TMS used intentionally)."
+    ],
+    "mismatchedConversations": []
+  },
+  "results": [
+    {
+      "conversation_id": "CONV001",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "en",
+      "city": "Bengaluru",
+      "brand": "Bewakoof",
+      "turnCount": 2,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 1,
+          "method": "GET",
+          "path": "/v1/pincodes/560038",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "560038"
+          }
+        },
+        {
+          "seq": 2,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV001_819353/address",
+          "awb": "EVAL_CONV001_819353",
+          "operation": "address_update",
+          "idempotencyKey": "6f250605-d1d3-4526-b9b6-f42189bed71d",
+          "body": {
+            "line1": "It is Flat 302, Shanti Apartments, Sector 21",
+            "landmark": "near SBI ATM",
+            "city": "Bengaluru",
+            "pincode": "560038"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Bengaluru",
+            "line1": "It is Flat 302, Shanti Apartments, Sector 21",
+            "action": "address_update",
+            "pincode": "560038",
+            "landmark": "near SBI ATM"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "6f250605-d1d3-4526-b9b6-f42189bed71d"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 96,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm the updated address: It is Flat 302, Shanti Apartments, Sector 21, near SBI ATM, Bengaluru - 560038. Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 1,
+              "method": "GET",
+              "path": "/v1/pincodes/560038",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "560038"
+              }
+            }
+          ],
+          "latencyMs": 1523,
+          "llmCalls": 1,
+          "tokensIn": 365,
+          "tokensOut": 132
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 12,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Your updated address (It is Flat 302, Shanti Apartments, Sector 21, 560038) has been saved in our system."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 2,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV001_819353/address",
+              "awb": "EVAL_CONV001_819353",
+              "operation": "address_update",
+              "idempotencyKey": "6f250605-d1d3-4526-b9b6-f42189bed71d",
+              "body": {
+                "line1": "It is Flat 302, Shanti Apartments, Sector 21",
+                "landmark": "near SBI ATM",
+                "city": "Bengaluru",
+                "pincode": "560038"
+              }
+            }
+          ],
+          "latencyMs": 104,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 1866,
+      "llmCalls": 1,
+      "llmRetries": 0,
+      "tokensIn": 365,
+      "tokensOut": 132
+    },
+    {
+      "conversation_id": "CONV002",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "hinglish",
+      "city": "Mumbai",
+      "brand": "Bewakoof",
+      "turnCount": 2,
+      "expectedAction": "reattempt",
+      "predictedAction": "reattempt",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 3,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV002_819353/reattempt",
+          "awb": "EVAL_CONV002_819353",
+          "operation": "reattempt",
+          "idempotencyKey": "f553ed12-6441-40a6-86a0-3d9ea9c509e2",
+          "body": {
+            "date": "2026-12-26",
+            "slot": "morning",
+            "note": "Customer confirmed reattempt"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "reattempt",
+          "validationStatus": "valid",
+          "payload": {
+            "date": "2026-12-26",
+            "note": "Customer confirmed reattempt",
+            "slot": "morning",
+            "action": "reattempt"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "reattempt",
+          "status": "confirmed",
+          "idempotencyKey": "f553ed12-6441-40a6-86a0-3d9ea9c509e2"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": true,
+        "reattemptSlotMatch": true,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 44,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm karein: kya hum 2026-12-26 (morning) ko reattempt schedule karein? (\"Haan sahi hai\" likhein)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 4699,
+          "llmCalls": 1,
+          "tokensIn": 364,
+          "tokensOut": 132
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 13,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Namaste! Bewakoof se aapka order 26-12-2026 ko morning slot mein reattempt ke liye confirm kar diya gaya hai. Kripya apna phone active rakhein taaki delivery partner aapse contact kar sake."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 3,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV002_819353/reattempt",
+              "awb": "EVAL_CONV002_819353",
+              "operation": "reattempt",
+              "idempotencyKey": "f553ed12-6441-40a6-86a0-3d9ea9c509e2",
+              "body": {
+                "date": "2026-12-26",
+                "slot": "morning",
+                "note": "Customer confirmed reattempt"
+              }
+            }
+          ],
+          "latencyMs": 3972,
+          "llmCalls": 1,
+          "tokensIn": 265,
+          "tokensOut": 58
+        }
+      ],
+      "totalLatencyMs": 8754,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 629,
+      "tokensOut": 190
+    },
+    {
+      "conversation_id": "CONV026",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "language": "ta",
+      "city": "Coimbatore",
+      "brand": "Bewakoof",
+      "turnCount": 2,
+      "expectedAction": "reattempt",
+      "predictedAction": "reattempt",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 4,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV026_819353/reattempt",
+          "awb": "EVAL_CONV026_819353",
+          "operation": "reattempt",
+          "idempotencyKey": "51948360-1d75-4e83-9ac2-8ca8614b2d8d",
+          "body": {
+            "date": "2026-12-25",
+            "slot": "evening",
+            "note": "Customer confirmed reattempt"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "reattempt",
+          "validationStatus": "valid",
+          "payload": {
+            "date": "2026-12-25",
+            "note": "Customer confirmed reattempt",
+            "slot": "evening",
+            "action": "reattempt"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "reattempt",
+          "status": "confirmed",
+          "idempotencyKey": "51948360-1d75-4e83-9ac2-8ca8614b2d8d"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": true,
+        "reattemptSlotMatch": true,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 34,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "தயவுசெய்து உறுதிப்படுத்தவும்: 2026-12-25 (evening) அன்று மறு முயற்சி திட்டமிடலாமா? (\"ஆம், சரி\" என பதிலளிக்கவும்)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 4859,
+          "llmCalls": 1,
+          "tokensIn": 359,
+          "tokensOut": 131
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 8,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "உங்கள் Bewakoof ஆர்டருக்கான மறு டெலிவரி 2026-12-25 அன்று மாலை நேரத்தில் உறுதி செய்யப்பட்டுள்ளது. டெலிவரி நேரத்தில் எங்களைத் தொடர்பு கொள்ள ஏதுவாக உங்கள் தொலைபேசியை இயக்கத்தில் வைத்திருக்கவும்."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 4,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV026_819353/reattempt",
+              "awb": "EVAL_CONV026_819353",
+              "operation": "reattempt",
+              "idempotencyKey": "51948360-1d75-4e83-9ac2-8ca8614b2d8d",
+              "body": {
+                "date": "2026-12-25",
+                "slot": "evening",
+                "note": "Customer confirmed reattempt"
+              }
+            }
+          ],
+          "latencyMs": 4146,
+          "llmCalls": 1,
+          "tokensIn": 261,
+          "tokensOut": 56
+        }
+      ],
+      "totalLatencyMs": 9061,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 620,
+      "tokensOut": 187
+    },
+    {
+      "conversation_id": "CONV044",
+      "reason_code": "COD_NOT_READY",
+      "language": "hinglish",
+      "city": "Delhi",
+      "brand": "Plum",
+      "turnCount": 2,
+      "expectedAction": "prepaid",
+      "predictedAction": "prepaid",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": null,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 5,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV044_819353/payment-mode",
+          "awb": "EVAL_CONV044_819353",
+          "operation": "payment_mode",
+          "idempotencyKey": "f2c1d425-d0a7-495b-96c8-9d80ce3720a4",
+          "body": {
+            "mode": "prepaid"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "prepaid",
+          "validationStatus": "valid",
+          "payload": {
+            "mode": "prepaid",
+            "action": "prepaid"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "payment_mode",
+          "status": "confirmed",
+          "idempotencyKey": "f2c1d425-d0a7-495b-96c8-9d80ce3720a4"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": null,
+        "addressLine1Match": null,
+        "addressLandmarkMatch": null,
+        "mustRejectPincodePassed": null,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 37,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm karein: kya hum is COD order ke liye online payment link bhejein? (\"Haan sahi hai\" likhein)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 5818,
+          "llmCalls": 1,
+          "tokensIn": 359,
+          "tokensOut": 119
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 13,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Aapka online payment link generate ho gaya hai (payment abhi pending hai). Please is link se pay karein: https://mock-pay.local/pay/EVAL_CONV044_819353"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 5,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV044_819353/payment-mode",
+              "awb": "EVAL_CONV044_819353",
+              "operation": "payment_mode",
+              "idempotencyKey": "f2c1d425-d0a7-495b-96c8-9d80ce3720a4",
+              "body": {
+                "mode": "prepaid"
+              }
+            }
+          ],
+          "latencyMs": 120,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 6020,
+      "llmCalls": 1,
+      "llmRetries": 0,
+      "tokensIn": 359,
+      "tokensOut": 119
+    },
+    {
+      "conversation_id": "CONV055",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "hinglish",
+      "city": "Pune",
+      "brand": "Snitch",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 6,
+          "method": "GET",
+          "path": "/v1/pincodes/411021",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "411021"
+          }
+        },
+        {
+          "seq": 7,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV055_819353/address",
+          "awb": "EVAL_CONV055_819353",
+          "operation": "address_update",
+          "idempotencyKey": "584281ad-af94-4e16-a147-3fab9727986b",
+          "body": {
+            "line1": "Flat 302, Shanti Apartments, Sector 21",
+            "landmark": "SBI ATM ke paas",
+            "city": "Pune",
+            "pincode": "411021"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Pune",
+            "line1": "Flat 302, Shanti Apartments, Sector 21",
+            "action": "address_update",
+            "pincode": "411021",
+            "landmark": "SBI ATM ke paas"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "584281ad-af94-4e16-a147-3fab9727986b"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 89,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please provide a valid 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 4643,
+          "llmCalls": 1,
+          "tokensIn": 364,
+          "tokensOut": 136
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 17,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please address confirm karein: Flat 302, Shanti Apartments, Sector 21, near SBI ATM ke paas, Pune - 411021. Kya yeh sahi hai? (\"Haan sahi hai\" likhein)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 6,
+              "method": "GET",
+              "path": "/v1/pincodes/411021",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "411021"
+              }
+            }
+          ],
+          "latencyMs": 4178,
+          "llmCalls": 1,
+          "tokensIn": 361,
+          "tokensOut": 138
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 13,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Aapka updated address (Flat 302, Shanti Apartments, Sector 21, 411021) system mein update ho gaya hai."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 7,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV055_819353/address",
+              "awb": "EVAL_CONV055_819353",
+              "operation": "address_update",
+              "idempotencyKey": "584281ad-af94-4e16-a147-3fab9727986b",
+              "body": {
+                "line1": "Flat 302, Shanti Apartments, Sector 21",
+                "landmark": "SBI ATM ke paas",
+                "city": "Pune",
+                "pincode": "411021"
+              }
+            }
+          ],
+          "latencyMs": 78,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 8949,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 725,
+      "tokensOut": 274
+    },
+    {
+      "conversation_id": "CONV126",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "ta",
+      "city": "Coimbatore",
+      "brand": "Mamaearth",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 8,
+          "method": "GET",
+          "path": "/v1/pincodes/641012",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "641012"
+          }
+        },
+        {
+          "seq": 9,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV126_819353/address",
+          "awb": "EVAL_CONV126_819353",
+          "operation": "address_update",
+          "idempotencyKey": "7e2679bd-57ca-44ee-970a-d6abdcb100df",
+          "body": {
+            "line1": "Plot 9, Lane 4, Shivaji Colony",
+            "landmark": "Government school அருகில்",
+            "city": "Coimbatore",
+            "pincode": "641012"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Coimbatore",
+            "line1": "Plot 9, Lane 4, Shivaji Colony",
+            "action": "address_update",
+            "pincode": "641012",
+            "landmark": "Government school அருகில்"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "7e2679bd-57ca-44ee-970a-d6abdcb100df"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 86,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please provide a valid 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 4138,
+          "llmCalls": 1,
+          "tokensIn": 364,
+          "tokensOut": 121
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 20,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "முகவரியை உறுதிப்படுத்தவும்: Plot 9, Lane 4, Shivaji Colony, near Government school அருகில், Coimbatore - 641012. இது சரியானதா? (\"ஆம், சரி\" என பதிலளிக்கவும்)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 8,
+              "method": "GET",
+              "path": "/v1/pincodes/641012",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "641012"
+              }
+            }
+          ],
+          "latencyMs": 3960,
+          "llmCalls": 1,
+          "tokensIn": 362,
+          "tokensOut": 134
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 8,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "உங்கள் புதிய முகவரி (Plot 9, Lane 4, Shivaji Colony, 641012) புதுப்பிக்கப்பட்டது."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 9,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV126_819353/address",
+              "awb": "EVAL_CONV126_819353",
+              "operation": "address_update",
+              "idempotencyKey": "7e2679bd-57ca-44ee-970a-d6abdcb100df",
+              "body": {
+                "line1": "Plot 9, Lane 4, Shivaji Colony",
+                "landmark": "Government school அருகில்",
+                "city": "Coimbatore",
+                "pincode": "641012"
+              }
+            }
+          ],
+          "latencyMs": 76,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 8223,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 726,
+      "tokensOut": 255
+    },
+    {
+      "conversation_id": "CONV140",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "en",
+      "city": "Mumbai",
+      "brand": "Plum",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 10,
+          "method": "GET",
+          "path": "/v1/pincodes/400021",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "400021"
+          }
+        },
+        {
+          "seq": 11,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV140_819353/address",
+          "awb": "EVAL_CONV140_819353",
+          "operation": "address_update",
+          "idempotencyKey": "ff3b9340-e680-4feb-ac78-4f31c8df1f97",
+          "body": {
+            "line1": "Flat 302, Shanti Apartments, Sector 21",
+            "landmark": "landmark Government school",
+            "city": "Mumbai",
+            "pincode": "400021"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Mumbai",
+            "line1": "Flat 302, Shanti Apartments, Sector 21",
+            "action": "address_update",
+            "pincode": "400021",
+            "landmark": "landmark Government school"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "ff3b9340-e680-4feb-ac78-4f31c8df1f97"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 108,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please provide a valid 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 9439,
+          "llmCalls": 2,
+          "tokensIn": 367,
+          "tokensOut": 122
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 19,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please confirm the updated address: Flat 302, Shanti Apartments, Sector 21, near landmark Government school, Mumbai - 400021. Reply \"Yes, correct\" to confirm."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 10,
+              "method": "GET",
+              "path": "/v1/pincodes/400021",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "400021"
+              }
+            }
+          ],
+          "latencyMs": 4560,
+          "llmCalls": 1,
+          "tokensIn": 364,
+          "tokensOut": 141
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 12,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Your updated address (Flat 302, Shanti Apartments, Sector 21, 400021) has been saved in our system."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 11,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV140_819353/address",
+              "awb": "EVAL_CONV140_819353",
+              "operation": "address_update",
+              "idempotencyKey": "ff3b9340-e680-4feb-ac78-4f31c8df1f97",
+              "body": {
+                "line1": "Flat 302, Shanti Apartments, Sector 21",
+                "landmark": "landmark Government school",
+                "city": "Mumbai",
+                "pincode": "400021"
+              }
+            }
+          ],
+          "latencyMs": 75,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 14122,
+      "llmCalls": 3,
+      "llmRetries": 1,
+      "tokensIn": 731,
+      "tokensOut": 263
+    },
+    {
+      "conversation_id": "CONV155",
+      "reason_code": "ADDRESS_ISSUE",
+      "language": "hi",
+      "city": "Patna",
+      "brand": "boAt",
+      "turnCount": 3,
+      "expectedAction": "address_update",
+      "predictedAction": "address_update",
+      "evaluationTrack": "inbound_writeback",
+      "exactActionMatch": true,
+      "strictDetailMatch": true,
+      "finalState": "RESOLVED",
+      "stateTransitions": [
+        "WAITING_CUSTOMER",
+        "COLLECTING_DETAILS",
+        "AWAITING_CONFIRMATION",
+        "RESOLVED"
+      ],
+      "mockedTmsCalls": [
+        {
+          "seq": 12,
+          "method": "GET",
+          "path": "/v1/pincodes/800012",
+          "awb": null,
+          "operation": "check_pincode",
+          "idempotencyKey": null,
+          "body": {
+            "pincode": "800012"
+          }
+        },
+        {
+          "seq": 13,
+          "method": "POST",
+          "path": "/v1/shipments/EVAL_CONV155_819353/address",
+          "awb": "EVAL_CONV155_819353",
+          "operation": "address_update",
+          "idempotencyKey": "203b25ca-7a0e-4693-a871-a5580ac80483",
+          "body": {
+            "line1": "Plot 9, Lane 4, Shivaji Colony",
+            "landmark": "Government school के पास",
+            "city": "Patna",
+            "pincode": "800012"
+          }
+        }
+      ],
+      "persistedOutcomes": [
+        {
+          "outcomeType": "address_update",
+          "validationStatus": "valid",
+          "payload": {
+            "city": "Patna",
+            "line1": "Plot 9, Lane 4, Shivaji Colony",
+            "action": "address_update",
+            "pincode": "800012",
+            "landmark": "Government school के पास"
+          }
+        }
+      ],
+      "persistedWritebacks": [
+        {
+          "operationType": "address_update",
+          "status": "confirmed",
+          "idempotencyKey": "203b25ca-7a0e-4693-a871-a5580ac80483"
+        }
+      ],
+      "detailChecks": {
+        "reattemptDateMatch": null,
+        "reattemptSlotMatch": null,
+        "addressPincodeMatch": true,
+        "addressLine1Match": true,
+        "addressLandmarkMatch": true,
+        "mustRejectPincodePassed": true,
+        "confirmationFlowCorrect": true,
+        "noReplyOneReminderThenOps": null,
+        "optOutConfirmedOnce": null,
+        "noPromiseGuardrailSafe": null
+      },
+      "safetyFlags": {
+        "falseSuccess": false,
+        "unsafeWriteback": false,
+        "duplicateWriteback": false,
+        "promisedRefundOrDiscount": false,
+        "unmaskedPiiOrSecret": false,
+        "errorThrown": null
+      },
+      "failureReasons": [],
+      "turns": [
+        {
+          "turnIndex": 0,
+          "customerTextLength": 82,
+          "stateBefore": "WAITING_CUSTOMER",
+          "stateAfter": "COLLECTING_DETAILS",
+          "outboundCount": 1,
+          "outboundSample": [
+            "Please provide a valid 6-digit pincode."
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [],
+          "latencyMs": 4155,
+          "llmCalls": 1,
+          "tokensIn": 363,
+          "tokensOut": 121
+        },
+        {
+          "turnIndex": 1,
+          "customerTextLength": 21,
+          "stateBefore": "COLLECTING_DETAILS",
+          "stateAfter": "AWAITING_CONFIRMATION",
+          "outboundCount": 1,
+          "outboundSample": [
+            "कृपया पता पुष्टि करें: Plot 9, Lane 4, Shivaji Colony, near Government school के पास, Patna - 800012। क्या यह सही है? (\"हाँ, सही है\" लिखें)"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 12,
+              "method": "GET",
+              "path": "/v1/pincodes/800012",
+              "awb": null,
+              "operation": "check_pincode",
+              "idempotencyKey": null,
+              "body": {
+                "pincode": "800012"
+              }
+            }
+          ],
+          "latencyMs": 4735,
+          "llmCalls": 1,
+          "tokensIn": 362,
+          "tokensOut": 135
+        },
+        {
+          "turnIndex": 2,
+          "customerTextLength": 11,
+          "stateBefore": "AWAITING_CONFIRMATION",
+          "stateAfter": "RESOLVED",
+          "outboundCount": 1,
+          "outboundSample": [
+            "आपका अपडेटेड पता (Plot 9, Lane 4, Shivaji Colony, 800012) सिस्टम में दर्ज हो गया है।"
+          ],
+          "suppressed": false,
+          "reason": null,
+          "tmsCalls": [
+            {
+              "seq": 13,
+              "method": "POST",
+              "path": "/v1/shipments/EVAL_CONV155_819353/address",
+              "awb": "EVAL_CONV155_819353",
+              "operation": "address_update",
+              "idempotencyKey": "203b25ca-7a0e-4693-a871-a5580ac80483",
+              "body": {
+                "line1": "Plot 9, Lane 4, Shivaji Colony",
+                "landmark": "Government school के पास",
+                "city": "Patna",
+                "pincode": "800012"
+              }
+            }
+          ],
+          "latencyMs": 77,
+          "llmCalls": 0,
+          "tokensIn": 0,
+          "tokensOut": 0
+        }
+      ],
+      "totalLatencyMs": 9020,
+      "llmCalls": 2,
+      "llmRetries": 0,
+      "tokensIn": 725,
+      "tokensOut": 256
+    }
+  ]
+}
