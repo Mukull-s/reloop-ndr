@@ -97,6 +97,15 @@ export const envSchema = z
     ),
     LLM_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(15000),
     LLM_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(2),
+    LLM_USD_TO_INR: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().positive().max(500).optional()
+    ),
+    ENABLE_REMINDER_SCHEDULER: booleanStringSchema.default("false"),
+    REMINDER_INTERVAL_MS: z.coerce.number().int().min(1000).max(3_600_000).default(60_000),
+    REMINDER_DELAY_MS: z.coerce.number().int().min(1000).max(86_400_000).default(1_800_000),
+    REMINDER_ESCALATION_DELAY_MS: z.coerce.number().int().min(1000).max(172_800_000).default(3_600_000),
+    REMINDER_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(25),
     TMS_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(10000),
     TMS_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(3),
     TMS_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).max(3_600_000).default(60_000),

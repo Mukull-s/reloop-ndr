@@ -204,6 +204,12 @@ export interface ConversationRepository {
     conversationId: string,
     claimToken: string
   ): Promise<void>;
+  listEligibleReminderCandidates?(params: {
+    tenantId: string;
+    reminderBefore: Date;
+    escalationBefore: Date;
+    limit: number;
+  }): Promise<Array<{ id: string; state: ConversationState }>>;
   commitTurn(input: CommitTurnInput): Promise<{
     conversation: Conversation;
     outcome?: Outcome;
@@ -494,6 +500,41 @@ export function createPrismaConversationRepository(
           processingToken: null,
           processingClaimedAt: null,
         },
+      });
+    },
+
+    async listEligibleReminderCandidates(params) {
+      const staleClaimCutoff = new Date(Date.now() - defaultLeaseMs);
+      return prisma.conversation.findMany({
+        where: {
+          tenantId: params.tenantId,
+          humanTakeoverAt: null,
+          shipment: {
+            optedOut: false,
+          },
+          OR: [
+            { processingToken: null },
+            { processingClaimedAt: { lt: staleClaimCutoff } },
+          ],
+          AND: [
+            {
+              OR: [
+                {
+                  state: { in: ["CONTACTED", "WAITING_CUSTOMER"] },
+                  reminderSentAt: null,
+                  updatedAt: { lte: params.reminderBefore },
+                },
+                {
+                  state: "REMINDER_SENT",
+                  reminderSentAt: { not: null, lte: params.escalationBefore },
+                },
+              ],
+            },
+          ],
+        },
+        orderBy: { updatedAt: "asc" },
+        take: Math.max(1, Math.min(100, params.limit)),
+        select: { id: true, state: true },
       });
     },
 

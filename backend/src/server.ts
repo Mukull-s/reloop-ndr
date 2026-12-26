@@ -1,5 +1,6 @@
 import { createApp } from "./app.js";
-import { loadEnv } from "./config/env.js";
+import { computeConversationLeaseFromEnv, loadEnv } from "./config/env.js";
+import { createPrismaConversationRepository } from "./repositories/conversationRepository.js";
 import { createPrismaNdrIngestionRepository } from "./repositories/ndrIngestionRepository.js";
 import { connectPrisma, disconnectPrisma, getPrismaClient } from "./repositories/prisma.js";
 import { createConversationEngineFromEnv } from "./services/conversationEngineFactory.js";
@@ -8,6 +9,7 @@ import { TmsClient } from "./tms/client.js";
 import { createLogger } from "./utils/logger.js";
 import { computeKeyedHmac } from "./utils/pii.js";
 import { NdrPollingWorker } from "./workers/ndrPoller.js";
+import { ReminderScheduler } from "./workers/reminderScheduler.js";
 
 async function startServer(): Promise<void> {
   const env = loadEnv();
@@ -28,6 +30,7 @@ async function startServer(): Promise<void> {
       : undefined;
 
   let poller: NdrPollingWorker | null = null;
+  let reminderScheduler: ReminderScheduler | null = null;
   if (env.ENABLE_TMS_POLLER) {
     if (!env.TMS_API_KEY) {
       throw new Error("TMS_API_KEY is required when ENABLE_TMS_POLLER=true");
@@ -65,6 +68,36 @@ async function startServer(): Promise<void> {
     poller.start();
   }
 
+  if (env.ENABLE_REMINDER_SCHEDULER) {
+    const reminderTenantId = env.OPS_TENANT_ID;
+    if (!reminderTenantId) {
+      throw new Error("OPS_TENANT_ID is required when ENABLE_REMINDER_SCHEDULER=true");
+    }
+    const leaseMs = computeConversationLeaseFromEnv(env);
+    const reminderRepo = createPrismaConversationRepository(prisma, {
+      leaseMs,
+      defaultLeaseMs: leaseMs,
+    });
+    const reminderEngine = createConversationEngineFromEnv({
+      env,
+      prisma,
+      repository: reminderRepo,
+      tmsClient,
+      logger,
+    });
+    reminderScheduler = new ReminderScheduler({
+      repository: reminderRepo,
+      conversationEngine: reminderEngine,
+      tenantId: reminderTenantId,
+      intervalMs: env.REMINDER_INTERVAL_MS,
+      reminderDelayMs: env.REMINDER_DELAY_MS,
+      escalationDelayMs: env.REMINDER_ESCALATION_DELAY_MS,
+      batchSize: env.REMINDER_BATCH_SIZE,
+      logger,
+    });
+    reminderScheduler.start();
+  }
+
   const app = createApp({ env, logger, prisma, tmsClient });
 
   const server = app.listen(env.PORT, () => {
@@ -73,6 +106,7 @@ async function startServer(): Promise<void> {
       environment: env.NODE_ENV,
       evalRoutesEnabled: env.ENABLE_EVAL_ROUTES,
       tmsPollerEnabled: env.ENABLE_TMS_POLLER,
+      reminderSchedulerEnabled: env.ENABLE_REMINDER_SCHEDULER,
     });
   });
 
@@ -82,6 +116,9 @@ async function startServer(): Promise<void> {
       if (closeErr) {
         logger.error("Error closing HTTP server", { error: closeErr });
         process.exitCode = 1;
+      }
+      if (reminderScheduler) {
+        await reminderScheduler.stop();
       }
       if (poller) {
         await poller.stop();
