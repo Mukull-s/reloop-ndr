@@ -427,6 +427,15 @@ describe.runIf(Boolean(testDbUrl))("Operations API live PostgreSQL integration",
     expect(res.body.breakdown.writebacksUnknown).toBe(1);
     expect(res.body.breakdown.writebacksConfirmed).toBe(3); // includes opt_out, NOT counted as rescued
     expect(res.body.definitions.rescueRate).toContain("confirmedRescuedShipments");
+    expect(res.body.rtoConfirmedShipments).toBe(0);
+    expect(res.body.rtoRatePct).toBe(0);
+    expect(res.body.reattemptScheduledShipments).toBe(1);
+    expect(res.body.deliveredAfterReattemptShipments).toBe(0);
+    expect(res.body.reattemptSuccessPct).toBeNull(); // REATTEMPT_SCHEDULED is never counted as delivered
+    expect(res.body.aiCost.isEstimated).toBe(true);
+    expect(res.body.savings.grossAvoidedRtoLowInr).toBe(300); // 2 * 150
+    expect(res.body.savings.grossAvoidedRtoHighInr).toBe(400); // 2 * 200
+    expect(res.body.avgTimeFromNdrIngestionMinutes).not.toBeUndefined();
   });
 
   it("supports search, filters, sorting, pagination, and tenant isolation in shipment queue", async () => {

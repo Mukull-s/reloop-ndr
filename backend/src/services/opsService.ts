@@ -198,8 +198,34 @@ export interface OpsMetricsResponse {
   rescueRatePct: number | null;
   avgResolutionMinutes: number | null;
   medianResolutionMinutes: number | null;
+  avgTimeFromNdrIngestionMinutes: number | null;
+  medianTimeFromNdrIngestionMinutes: number | null;
+  rtoConfirmedShipments: number;
+  rtoRatePct: number | null;
+  reattemptScheduledShipments: number;
+  deliveredAfterReattemptShipments: number;
+  reattemptSuccessPct: number | null;
   pendingCases: number;
   escalatedCases: number;
+  aiCost: {
+    isEstimated: true;
+    totalTokensIn: number;
+    totalTokensOut: number;
+    pricedMessageCount: number;
+    unpricedMessageCount: number;
+    totalEstimatedCostInr: number | null;
+    avgEstimatedCostPerConversationInr: number | null;
+    estimatedCostPerRescuedShipmentInr: number | null;
+    note: string;
+  };
+  savings: {
+    rtoCostAssumedRangeInr: [number, number];
+    grossAvoidedRtoLowInr: number;
+    grossAvoidedRtoHighInr: number;
+    netSavingsLowInr: number | null;
+    netSavingsHighInr: number | null;
+    note: string;
+  };
   breakdown: {
     humanTakeover: number;
     handedToOps: number;
@@ -216,6 +242,11 @@ export interface OpsMetricsResponse {
     rescued: string;
     rescueRate: string;
     resolutionTime: string;
+    timeFromNdrIngestion: string;
+    rtoRate: string;
+    reattemptSuccess: string;
+    aiCost: string;
+    savings: string;
     pending: string;
     escalated: string;
   };
@@ -247,6 +278,8 @@ export class OpsService {
     const resolvedConvs = raw.conversations.filter((c) => c.state === "RESOLVED");
 
     const rescuedShipmentIds = new Set<string>();
+    const rtoConfirmedShipmentIds = new Set<string>();
+    const reattemptScheduledShipmentIds = new Set<string>();
     let writebacksConfirmed = 0;
     let writebacksUnknown = 0;
     let writebacksFailed = 0;
@@ -258,6 +291,12 @@ export class OpsService {
         if (RECOVERY_WRITEBACK_TYPES.has(wb.operationType)) {
           rescuedShipmentIds.add(wb.shipmentId);
         }
+        if (wb.operationType === "rto") {
+          rtoConfirmedShipmentIds.add(wb.shipmentId);
+        }
+        if (wb.operationType === "reattempt") {
+          reattemptScheduledShipmentIds.add(wb.shipmentId);
+        }
       } else if (wb.status === "unknown") {
         writebacksUnknown += 1;
       } else if (wb.status === "failed") {
@@ -267,6 +306,42 @@ export class OpsService {
       }
     }
 
+    const shipmentById = new Map(
+      (raw.shipments ?? []).map((s) => [s.id, s])
+    );
+
+    // Never count REATTEMPT_SCHEDULED as a completed successful delivery.
+    let deliveredAfterReattemptShipments = 0;
+    let completedReattemptShipments = 0;
+    for (const shipmentId of reattemptScheduledShipmentIds) {
+      const s = shipmentById.get(shipmentId);
+      const status = s?.tmsStatus?.trim().toUpperCase() ?? "";
+      if (status === "DELIVERED") {
+        deliveredAfterReattemptShipments += 1;
+        completedReattemptShipments += 1;
+      } else if (
+        status === "RTO_CONFIRMED" ||
+        status === "RTO_DELIVERED" ||
+        status === "FAILED_FINAL" ||
+        status === "DELIVERY_FAILED_FINAL"
+      ) {
+        completedReattemptShipments += 1;
+      }
+    }
+
+    const reattemptSuccessPct =
+      completedReattemptShipments > 0
+        ? round2(
+            (deliveredAfterReattemptShipments / completedReattemptShipments) * 100
+          )
+        : null;
+
+    const rtoConfirmedShipments = rtoConfirmedShipmentIds.size;
+    const rtoRatePct =
+      raw.totalNdrShipments > 0
+        ? round2((rtoConfirmedShipments / raw.totalNdrShipments) * 100)
+        : null;
+
     const contactedShipments = contactedShipmentIds.size;
     const confirmedRescuedShipments = rescuedShipmentIds.size;
     const rescueRatePct =
@@ -275,11 +350,20 @@ export class OpsService {
         : null;
 
     const resolutionMinutes: number[] = [];
+    const ingestionResolutionMinutes: number[] = [];
     for (const conv of resolvedConvs) {
       if (conv.resolvedAt) {
         const deltaMs = conv.resolvedAt.getTime() - conv.startedAt.getTime();
         if (deltaMs >= 0) {
           resolutionMinutes.push(deltaMs / 60_000);
+        }
+        const shipment = shipmentById.get(conv.shipmentId);
+        if (shipment) {
+          const fromIngestMs =
+            conv.resolvedAt.getTime() - shipment.createdAt.getTime();
+          if (fromIngestMs >= 0) {
+            ingestionResolutionMinutes.push(fromIngestMs / 60_000);
+          }
         }
       }
     }
@@ -291,6 +375,57 @@ export class OpsService {
           )
         : null;
     const medianResolutionMinutes = computeMedian(resolutionMinutes);
+    const avgTimeFromNdrIngestionMinutes =
+      ingestionResolutionMinutes.length > 0
+        ? round2(
+            ingestionResolutionMinutes.reduce((sum, v) => sum + v, 0) /
+              ingestionResolutionMinutes.length
+          )
+        : null;
+    const medianTimeFromNdrIngestionMinutes = computeMedian(
+      ingestionResolutionMinutes
+    );
+
+    let totalTokensIn = 0;
+    let totalTokensOut = 0;
+    let pricedMessageCount = 0;
+    let unpricedMessageCount = 0;
+    let totalCostInrSum = 0;
+    const pricedConversationIds = new Set<string>();
+
+    for (const msg of raw.messages ?? []) {
+      totalTokensIn += msg.llmTokensIn ?? 0;
+      totalTokensOut += msg.llmTokensOut ?? 0;
+      if (msg.llmCostInr !== null && msg.llmCostInr !== undefined) {
+        totalCostInrSum += Number(msg.llmCostInr);
+        pricedMessageCount += 1;
+        pricedConversationIds.add(msg.conversationId);
+      } else if ((msg.llmTokensIn ?? 0) > 0 || (msg.llmTokensOut ?? 0) > 0) {
+        unpricedMessageCount += 1;
+      }
+    }
+
+    const totalEstimatedCostInr =
+      pricedMessageCount > 0 ? round2(totalCostInrSum) : null;
+    const avgEstimatedCostPerConversationInr =
+      totalEstimatedCostInr !== null && pricedConversationIds.size > 0
+        ? round2(totalCostInrSum / pricedConversationIds.size)
+        : null;
+    const estimatedCostPerRescuedShipmentInr =
+      totalEstimatedCostInr !== null && confirmedRescuedShipments > 0
+        ? round2(totalCostInrSum / confirmedRescuedShipments)
+        : null;
+
+    const grossAvoidedRtoLowInr = confirmedRescuedShipments * 150;
+    const grossAvoidedRtoHighInr = confirmedRescuedShipments * 200;
+    const netSavingsLowInr =
+      totalEstimatedCostInr !== null
+        ? round2(grossAvoidedRtoLowInr - totalEstimatedCostInr)
+        : null;
+    const netSavingsHighInr =
+      totalEstimatedCostInr !== null
+        ? round2(grossAvoidedRtoHighInr - totalEstimatedCostInr)
+        : null;
 
     const pendingCases = raw.conversations.filter((c) =>
       ACTIVE_STATES.has(c.state)
@@ -320,8 +455,34 @@ export class OpsService {
       rescueRatePct,
       avgResolutionMinutes,
       medianResolutionMinutes,
+      avgTimeFromNdrIngestionMinutes,
+      medianTimeFromNdrIngestionMinutes,
+      rtoConfirmedShipments,
+      rtoRatePct,
+      reattemptScheduledShipments: reattemptScheduledShipmentIds.size,
+      deliveredAfterReattemptShipments,
+      reattemptSuccessPct,
       pendingCases,
       escalatedCases: humanTakeover + handedToOps,
+      aiCost: {
+        isEstimated: true,
+        totalTokensIn,
+        totalTokensOut,
+        pricedMessageCount,
+        unpricedMessageCount,
+        totalEstimatedCostInr,
+        avgEstimatedCostPerConversationInr,
+        estimatedCostPerRescuedShipmentInr,
+        note: "Estimated from successful 2xx token usage and verified model pricing (not billed invoice). Null when pricing or token records are unavailable.",
+      },
+      savings: {
+        rtoCostAssumedRangeInr: [150, 200],
+        grossAvoidedRtoLowInr,
+        grossAvoidedRtoHighInr,
+        netSavingsLowInr,
+        netSavingsHighInr,
+        note: "Uses challenge-stated INR 150-200 RTO cost range per confirmed rescued shipment. Net savings subtracts estimated AI cost only (infra/ops excluded).",
+      },
       breakdown: {
         humanTakeover,
         handedToOps,
@@ -342,6 +503,16 @@ export class OpsService {
           "confirmedRescuedShipments / contactedShipments × 100 (null when contactedShipments is 0).",
         resolutionTime:
           "Minutes from conversation startedAt to resolvedAt across RESOLVED conversations.",
+        timeFromNdrIngestion:
+          "Minutes from shipment NDR ingestion (createdAt) to conversation resolvedAt across RESOLVED conversations.",
+        rtoRate:
+          "rtoConfirmedShipments / totalNdrShipments × 100 (null when totalNdrShipments is 0).",
+        reattemptSuccess:
+          "Delivered shipments after confirmed reattempt / completed reattempt outcomes (DELIVERED or final RTO/failure) × 100. Scheduled reattempts are never counted as delivered; null when no final outcomes exist.",
+        aiCost:
+          "Estimated INR cost from verified model token pricing applied to persisted successful-call tokens (retries excluded; not invoice billing).",
+        savings:
+          "Gross avoided RTO = confirmedRescuedShipments × INR 150-200; net savings subtracts estimated AI cost only when priced token data exists.",
         pending:
           "Conversations in active non-terminal states (NDR_RECEIVED through WRITEBACK_PENDING).",
         escalated:
@@ -468,6 +639,7 @@ export class OpsService {
         language: m.language,
         llmTokensIn: m.llmTokensIn,
         llmTokensOut: m.llmTokensOut,
+        llmCostInr: m.llmCostInr !== null ? Number(m.llmCostInr) : null,
         createdAt: m.createdAt.toISOString(),
       })),
       outcomes: raw.outcomes.map((o) => ({

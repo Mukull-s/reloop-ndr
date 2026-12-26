@@ -789,8 +789,68 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
                   </span>
                   <span className="stat-tile-sub">
                     {metrics
-                      ? `Median ${formatDuration(metrics.medianResolutionMinutes)}`
+                      ? `Median ${formatDuration(metrics.medianResolutionMinutes)} · from ingest ${formatDuration(metrics.avgTimeFromNdrIngestionMinutes)}`
                       : "startedAt → resolvedAt"}
+                  </span>
+                </div>
+              </section>
+
+              <section className="hero-metrics-grid" aria-label="Recovery economics and quality">
+                <div className="stat-tile">
+                  <span className="metric-eyebrow">RTO rate</span>
+                  <span className="stat-tile-value">
+                    {metrics && metrics.rtoRatePct !== null
+                      ? `${metrics.rtoRatePct}%`
+                      : "—"}
+                  </span>
+                  <span className="stat-tile-sub">
+                    {metrics
+                      ? `${metrics.rtoConfirmedShipments} RTO confirmed / ${metrics.totalNdrShipments} NDRs`
+                      : "Confirmed RTOs"}
+                  </span>
+                </div>
+
+                <div className="stat-tile">
+                  <span className="metric-eyebrow">Reattempt success</span>
+                  <span className="stat-tile-value">
+                    {metrics && metrics.reattemptSuccessPct !== null
+                      ? `${metrics.reattemptSuccessPct}%`
+                      : "—"}
+                  </span>
+                  <span className="stat-tile-sub">
+                    {metrics
+                      ? `${metrics.deliveredAfterReattemptShipments} delivered · ${metrics.reattemptScheduledShipments} scheduled`
+                      : "Awaiting final delivery outcomes"}
+                  </span>
+                </div>
+
+                <div className="stat-tile">
+                  <span className="metric-eyebrow">Est. AI cost / rescue</span>
+                  <span className="stat-tile-value">
+                    {metrics && metrics.aiCost.estimatedCostPerRescuedShipmentInr !== null
+                      ? `₹${metrics.aiCost.estimatedCostPerRescuedShipmentInr.toFixed(2)}`
+                      : "—"}
+                  </span>
+                  <span className="stat-tile-sub">
+                    {metrics
+                      ? metrics.aiCost.totalEstimatedCostInr !== null
+                        ? `Total est. ₹${metrics.aiCost.totalEstimatedCostInr.toFixed(2)} (${metrics.aiCost.totalTokensIn + metrics.aiCost.totalTokensOut} tokens)`
+                        : `Unavailable (${metrics.aiCost.totalTokensIn + metrics.aiCost.totalTokensOut} tokens)`
+                      : "Estimated, not invoice"}
+                  </span>
+                </div>
+
+                <div className="stat-tile">
+                  <span className="metric-eyebrow">Est. avoided RTO</span>
+                  <span className="stat-tile-value">
+                    {metrics
+                      ? `₹${metrics.savings.grossAvoidedRtoLowInr.toLocaleString("en-IN")}–₹${metrics.savings.grossAvoidedRtoHighInr.toLocaleString("en-IN")}`
+                      : "—"}
+                  </span>
+                  <span className="stat-tile-sub">
+                    {metrics && metrics.savings.netSavingsLowInr !== null && metrics.savings.netSavingsHighInr !== null
+                      ? `Net est. ₹${metrics.savings.netSavingsLowInr.toLocaleString("en-IN")}–₹${metrics.savings.netSavingsHighInr.toLocaleString("en-IN")}`
+                      : "Assumed ₹150–₹200 / rescue"}
                   </span>
                 </div>
               </section>
@@ -956,6 +1016,26 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
                       <div className="def-item">
                         <strong>Resolution time</strong>
                         <span>{metrics.definitions.resolutionTime}</span>
+                      </div>
+                      <div className="def-item">
+                        <strong>From NDR ingest</strong>
+                        <span>{metrics.definitions.timeFromNdrIngestion}</span>
+                      </div>
+                      <div className="def-item">
+                        <strong>RTO rate</strong>
+                        <span>{metrics.definitions.rtoRate}</span>
+                      </div>
+                      <div className="def-item">
+                        <strong>Reattempt success</strong>
+                        <span>{metrics.definitions.reattemptSuccess}</span>
+                      </div>
+                      <div className="def-item">
+                        <strong>Est. AI cost</strong>
+                        <span>{metrics.definitions.aiCost}</span>
+                      </div>
+                      <div className="def-item">
+                        <strong>Est. savings</strong>
+                        <span>{metrics.definitions.savings}</span>
                       </div>
                     </div>
                   ) : null}

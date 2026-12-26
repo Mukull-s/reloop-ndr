@@ -61,6 +61,11 @@ export interface OpsSafeShipmentRow {
 
 export interface OpsMetricsRawData {
   totalNdrShipments: number;
+  shipments: Array<{
+    id: string;
+    createdAt: Date;
+    tmsStatus: string;
+  }>;
   conversations: Array<{
     id: string;
     shipmentId: string;
@@ -72,6 +77,12 @@ export interface OpsMetricsRawData {
     shipmentId: string;
     operationType: string;
     status: WritebackOperation["status"];
+  }>;
+  messages: Array<{
+    conversationId: string;
+    llmTokensIn: number | null;
+    llmTokensOut: number | null;
+    llmCostInr: Prisma.Decimal | null;
   }>;
 }
 
@@ -200,29 +211,60 @@ const SAFE_SHIPMENT_SELECT = {
 export function createPrismaOpsRepository(prisma: PrismaClient): OpsRepository {
   return {
     async getMetricsRawData(tenantId: string): Promise<OpsMetricsRawData> {
-      const [totalNdrShipments, conversations, writebacks] = await Promise.all([
-        prisma.shipment.count({ where: { tenantId } }),
-        prisma.conversation.findMany({
-          where: { tenantId },
-          select: {
-            id: true,
-            shipmentId: true,
-            state: true,
-            startedAt: true,
-            resolvedAt: true,
-          },
-        }),
-        prisma.writebackOperation.findMany({
-          where: { tenantId },
-          select: {
-            shipmentId: true,
-            operationType: true,
-            status: true,
-          },
-        }),
-      ]);
+      const [totalNdrShipments, shipments, conversations, writebacks, messages] =
+        await Promise.all([
+          prisma.shipment.count({ where: { tenantId } }),
+          prisma.shipment.findMany({
+            where: { tenantId },
+            select: {
+              id: true,
+              createdAt: true,
+              tmsStatus: true,
+            },
+          }),
+          prisma.conversation.findMany({
+            where: { tenantId },
+            select: {
+              id: true,
+              shipmentId: true,
+              state: true,
+              startedAt: true,
+              resolvedAt: true,
+            },
+          }),
+          prisma.writebackOperation.findMany({
+            where: { tenantId },
+            select: {
+              shipmentId: true,
+              operationType: true,
+              status: true,
+            },
+          }),
+          prisma.message.findMany({
+            where: {
+              tenantId,
+              OR: [
+                { llmTokensIn: { not: null } },
+                { llmTokensOut: { not: null } },
+                { llmCostInr: { not: null } },
+              ],
+            },
+            select: {
+              conversationId: true,
+              llmTokensIn: true,
+              llmTokensOut: true,
+              llmCostInr: true,
+            },
+          }),
+        ]);
 
-      return { totalNdrShipments, conversations, writebacks };
+      return {
+        totalNdrShipments,
+        shipments,
+        conversations,
+        writebacks,
+        messages,
+      };
     },
 
     async listShipments(query: OpsShipmentListQuery) {

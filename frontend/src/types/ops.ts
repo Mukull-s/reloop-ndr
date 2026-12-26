@@ -9,8 +9,34 @@ export interface OpsMetrics {
   rescueRatePct: number | null;
   avgResolutionMinutes: number | null;
   medianResolutionMinutes: number | null;
+  avgTimeFromNdrIngestionMinutes: number | null;
+  medianTimeFromNdrIngestionMinutes: number | null;
+  rtoConfirmedShipments: number;
+  rtoRatePct: number | null;
+  reattemptScheduledShipments: number;
+  deliveredAfterReattemptShipments: number;
+  reattemptSuccessPct: number | null;
   pendingCases: number;
   escalatedCases: number;
+  aiCost: {
+    isEstimated: true;
+    totalTokensIn: number;
+    totalTokensOut: number;
+    pricedMessageCount: number;
+    unpricedMessageCount: number;
+    totalEstimatedCostInr: number | null;
+    avgEstimatedCostPerConversationInr: number | null;
+    estimatedCostPerRescuedShipmentInr: number | null;
+    note: string;
+  };
+  savings: {
+    rtoCostAssumedRangeInr: [number, number];
+    grossAvoidedRtoLowInr: number;
+    grossAvoidedRtoHighInr: number;
+    netSavingsLowInr: number | null;
+    netSavingsHighInr: number | null;
+    note: string;
+  };
   breakdown: {
     humanTakeover: number;
     handedToOps: number;
@@ -27,6 +53,11 @@ export interface OpsMetrics {
     rescued: string;
     rescueRate: string;
     resolutionTime: string;
+    timeFromNdrIngestion: string;
+    rtoRate: string;
+    reattemptSuccess: string;
+    aiCost: string;
+    savings: string;
     pending: string;
     escalated: string;
   };
@@ -132,6 +163,7 @@ export interface OpsConversationDetail {
     language: string | null;
     llmTokensIn: number | null;
     llmTokensOut: number | null;
+    llmCostInr: number | null;
     createdAt: string;
   }>;
   outcomes: Array<{
