@@ -297,7 +297,15 @@ export class ConversationEngine {
       senderType: "bot",
       redactedText: text,
       language,
-      ...(usage ? { llmTokensIn: usage.inputTokens, llmTokensOut: usage.outputTokens } : {}),
+      ...(usage
+        ? {
+            llmTokensIn: usage.inputTokens,
+            llmTokensOut: usage.outputTokens,
+            ...(usage.estimatedCostInr !== undefined
+              ? { llmCostInr: usage.estimatedCostInr }
+              : {}),
+          }
+        : {}),
     };
   }
 
@@ -319,6 +327,12 @@ export class ConversationEngine {
     let totalIn = params.extractionUsage?.inputTokens ?? 0;
     let totalOut = params.extractionUsage?.outputTokens ?? 0;
     let hasUsage = Boolean(params.extractionUsage);
+    let totalCostInr = params.extractionUsage?.estimatedCostInr ?? 0;
+    let costComplete = params.extractionUsage
+      ? params.extractionUsage.estimatedCostInr !== undefined ||
+        (params.extractionUsage.inputTokens === 0 &&
+          params.extractionUsage.outputTokens === 0)
+      : true;
 
     const addressOriginated =
       params.addressOriginated === true ||
@@ -345,11 +359,22 @@ export class ConversationEngine {
         hasUsage = true;
         totalIn += gen.usage.inputTokens;
         totalOut += gen.usage.outputTokens;
+        if (gen.usage.estimatedCostInr !== undefined) {
+          totalCostInr += gen.usage.estimatedCostInr;
+        } else if (gen.usage.inputTokens > 0 || gen.usage.outputTokens > 0) {
+          costComplete = false;
+        }
       }
     }
 
     const usage: LlmTokenUsage | undefined = hasUsage
-      ? { inputTokens: totalIn, outputTokens: totalOut }
+      ? {
+          inputTokens: totalIn,
+          outputTokens: totalOut,
+          ...(costComplete && (totalIn > 0 || totalOut > 0)
+            ? { estimatedCostInr: Number(totalCostInr.toFixed(6)) }
+            : {}),
+        }
       : undefined;
 
     return {

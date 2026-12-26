@@ -49,6 +49,7 @@ export function createLlmProviderFromEnv(
     baseUrl: env.LLM_BASE_URL,
     timeoutMs: env.LLM_TIMEOUT_MS,
     maxRetries: env.LLM_MAX_RETRIES,
+    usdToInrRate: env.LLM_USD_TO_INR,
     fetchImpl: options?.fetchImpl,
     logger: options?.logger,
   };

@@ -145,4 +145,43 @@ describe("LLM provider architecture & configuration", () => {
     expect(caught).toBeInstanceOf(LlmError);
     expect((caught as LlmError).kind).toBe("timeout");
   });
+
+  it("estimates INR cost only for verified models and never double-counts failed retries", async () => {
+    let attempts = 0;
+    const gemini = new GeminiLlmProvider({
+      apiKey: "AIzaTestKey123",
+      model: "gemini-3.5-flash-lite",
+      usdToInrRate: 92.75,
+      timeoutMs: 500,
+      maxRetries: 2,
+      baseBackoffMs: 1,
+      sleep: async () => undefined,
+      fetchImpl: async () => {
+        attempts += 1;
+        if (attempts === 1) {
+          return new Response("temporary outage", { status: 503 });
+        }
+        return new Response(
+          JSON.stringify({
+            candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
+            usageMetadata: { promptTokenCount: 1000, candidatesTokenCount: 200 },
+          }),
+          { status: 200 }
+        );
+      },
+    });
+
+    const res = await gemini.generate({
+      systemPrompt: "s",
+      userPrompt: "u",
+      jsonMode: true,
+    });
+    expect(attempts).toBe(2);
+    // (1000 * 0.30 + 200 * 2.50) / 1e6 * 92.75 = 0.0008 * 92.75 = 0.0742
+    expect(res.usage).toEqual({
+      inputTokens: 1000,
+      outputTokens: 200,
+      estimatedCostInr: 0.0742,
+    });
+  });
 });

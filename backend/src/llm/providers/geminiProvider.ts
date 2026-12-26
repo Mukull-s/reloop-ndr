@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { estimateLlmCostInr } from "../pricing.js";
 import {
   LlmError,
   type LlmCompletionRequest,
@@ -38,6 +39,7 @@ export interface GeminiProviderConfig extends ProviderHttpOptions {
   apiKey: string;
   model?: string;
   baseUrl?: string;
+  usdToInrRate?: number;
 }
 
 export class GeminiLlmProvider implements LlmProvider {
@@ -46,6 +48,7 @@ export class GeminiLlmProvider implements LlmProvider {
   private readonly apiKey: string;
   private readonly model: string;
   private readonly baseUrl: string;
+  private readonly usdToInrRate?: number;
   private readonly httpOptions: ProviderHttpOptions;
 
   constructor(config: GeminiProviderConfig) {
@@ -62,6 +65,7 @@ export class GeminiLlmProvider implements LlmProvider {
     this.baseUrl = (
       config.baseUrl ?? "https://generativelanguage.googleapis.com/v1beta"
     ).replace(/\/+$/, "");
+    this.usdToInrRate = config.usdToInrRate;
     this.httpOptions = config;
   }
 
@@ -103,13 +107,26 @@ export class GeminiLlmProvider implements LlmProvider {
       });
     }
 
+    const inputTokens = parsed.data.usageMetadata?.promptTokenCount ?? 0;
+    const outputTokens = parsed.data.usageMetadata?.candidatesTokenCount ?? 0;
+    const estimatedCostInr =
+      parsed.data.usageMetadata !== undefined
+        ? estimateLlmCostInr({
+            model: this.model,
+            inputTokens,
+            outputTokens,
+            usdToInrRate: this.usdToInrRate,
+          })
+        : undefined;
+
     return {
       content: text,
       provider: this.name,
       model: this.model,
       usage: {
-        inputTokens: parsed.data.usageMetadata?.promptTokenCount ?? 0,
-        outputTokens: parsed.data.usageMetadata?.candidatesTokenCount ?? 0,
+        inputTokens,
+        outputTokens,
+        ...(estimatedCostInr !== undefined ? { estimatedCostInr } : {}),
       },
     };
   }
