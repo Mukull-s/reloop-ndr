@@ -44,9 +44,14 @@ const RESOLVED_MESSAGE_PATTERNS: readonly RegExp[] = [
   /reattempt.*confirm ho gaya hai/i,
   /updated address.*update ho gaya hai/i,
   /payment link generate ho gaya hai/i,
+  /cancel aur return \(rto\) confirm kar diya gaya/i,
   /पुनः डिलीवरी.*कन्फर्म हो गई/u,
+  /अपडेटेड पता.*दर्ज हो गया/u,
+  /ऑर्डर रद्द.*दर्ज कर लिया गया/u,
   /ऑनलाइन भुगतान लिंक जनरेट हो गया/u,
   /மறு டெலிவரி.*உறுதி செய்யப்பட்டது/u,
+  /புதிய முகவரி.*புதுப்பிக்கப்பட்டது/u,
+  /ஆர்டர் ரத்து.*உறுதி செய்யப்பட்டது/u,
   /கட்டண இணைப்பு உருவாக்கப்பட்டது/u,
 ];
 
@@ -174,7 +179,7 @@ export const STATE_META: Record<ConversationUiState, StateMeta> = {
     label: "Resolved",
     description: "Confirmed outcome recorded for this shipment.",
     tone: "forest",
-    composerLocked: false,
+    composerLocked: true,
   },
   opted_out: {
     label: "Opted out",

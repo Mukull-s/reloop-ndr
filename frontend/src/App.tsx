@@ -650,6 +650,17 @@ export function App() {
               </span>
             </div>
 
+            {uiState === "resolved" ? (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={handleSwitchShipment}
+                style={{ flexShrink: 0 }}
+              >
+                <span>Switch shipment</span>
+              </button>
+            ) : null}
+
             {uiState === "error_unknown" ? (
               <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                 <button
@@ -725,6 +736,7 @@ export function App() {
           <div className="composer-inner">
             <QuickActions
               uiState={uiState}
+              shipment={session.shipment}
               disabled={isSending || meta.composerLocked}
               onPrefill={(text) => {
                 setDraft(text);
@@ -750,9 +762,11 @@ export function App() {
                     ? "You have opted out of automated messages."
                     : uiState === "human_takeover"
                       ? "Paused — our operations team will follow up directly."
-                      : uiState === "processing"
-                        ? "Waiting for confirmation from Reloop…"
-                        : "Reply in English, हिन्दी, Hinglish, or தமிழ்…"
+                      : uiState === "resolved"
+                        ? "Resolved — switch shipment to start another case."
+                        : uiState === "processing"
+                          ? "Waiting for confirmation from Reloop…"
+                          : "Reply in English, हिन्दी, Hinglish, or தமிழ்…"
                 }
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}

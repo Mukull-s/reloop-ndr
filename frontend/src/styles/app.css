@@ -1259,6 +1259,25 @@ button:disabled {
   color: var(--tone-terracotta);
 }
 
+.chip-btn[data-variant="stop"] {
+  border-color: var(--border-strong);
+  color: var(--tone-slate);
+}
+
+.chip-btn[data-variant="stop"]:hover:not(:disabled) {
+  border-color: var(--tone-terracotta-border);
+  background: var(--tone-terracotta-soft);
+  color: var(--tone-terracotta);
+}
+
+@keyframes reloopSpin {
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: reloopSpin 0.85s linear infinite;
+}
+
 .composer-form {
   display: flex;
   align-items: flex-end;

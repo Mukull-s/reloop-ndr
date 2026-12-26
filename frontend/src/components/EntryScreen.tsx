@@ -22,7 +22,7 @@ import { GuideOverlay, type GuideStep } from "./GuideOverlay";
 const CUSTOMER_GUIDE_STEPS: GuideStep[] = [
   {
     title: "Select a shipment to resolve",
-    body: "Enter your AWB number or pick an open sandbox NDR case on the right. Credentials stay strictly on the server and are never loaded into your browser.",
+    body: "Enter your AWB number or pick an open NDR case on the right. Credentials stay strictly on the server and are never loaded into your browser.",
   },
   {
     title: "Tell Reloop what needs fixing",
@@ -193,7 +193,7 @@ export function EntryScreen({
             <input
               type="text"
               className="awb-input"
-              placeholder="e.g. DLVED01100025"
+              placeholder="Enter shipment AWB"
               value={awbInput}
               onChange={(e) => setAwbInput(e.target.value)}
               aria-label="Shipment AWB number"
@@ -211,7 +211,7 @@ export function EntryScreen({
           </form>
 
           <div className="picker-header">
-            <span className="picker-label">Open sandbox NDR cases</span>
+            <span className="picker-label">Open NDR cases</span>
             <button
               type="button"
               className="btn-ghost"
@@ -219,14 +219,14 @@ export function EntryScreen({
               disabled={isLoadingList || isStarting}
               style={{ padding: "4px 9px", fontSize: 11.5 }}
             >
-              <RefreshCw size={11} />
+              <RefreshCw size={11} className={isLoadingList ? "spin" : undefined} />
               <span>{isLoadingList ? "Loading…" : "Refresh"}</span>
             </button>
           </div>
 
           {isLoadingList ? (
             <div className="picker-empty">
-              Loading open NDR shipments from the local bridge…
+              Loading open NDR shipments…
             </div>
           ) : !bridgeAvailable ? (
             <div className="picker-empty">

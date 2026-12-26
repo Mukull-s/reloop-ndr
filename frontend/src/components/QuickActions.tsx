@@ -7,10 +7,11 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import type { ConversationUiState } from "../types/reloop";
+import type { ConversationUiState, ShipmentSummary } from "../types/reloop";
 
 interface QuickActionsProps {
   uiState: ConversationUiState;
+  shipment?: ShipmentSummary | null;
   disabled: boolean;
   onPrefill: (text: string) => void;
   onSendDirect: (text: string) => void;
@@ -18,11 +19,16 @@ interface QuickActionsProps {
 
 export function QuickActions({
   uiState,
+  shipment,
   disabled,
   onPrefill,
   onSendDirect,
 }: QuickActionsProps) {
-  if (uiState === "opted_out" || uiState === "human_takeover") {
+  if (
+    uiState === "opted_out" ||
+    uiState === "human_takeover" ||
+    uiState === "resolved"
+  ) {
     return null;
   }
 
@@ -44,7 +50,7 @@ export function QuickActions({
           className="chip-btn"
           data-variant="reject"
           disabled={disabled}
-          onClick={() => onSendDirect("No, wrong")}
+          onClick={() => onSendDirect("Not correct")}
         >
           <X size={13} aria-hidden="true" />
           <span>No, change details</span>
@@ -63,6 +69,8 @@ export function QuickActions({
     );
   }
 
+  const cityHint = shipment?.city?.trim() || "<City>";
+
   return (
     <div className="quick-actions" aria-label="Suggested actions">
       <button
@@ -80,7 +88,7 @@ export function QuickActions({
         disabled={disabled}
         onClick={() =>
           onPrefill(
-            "Please update my address to Flat ___, ___, near ___, Bengaluru 560038"
+            `Please update my address to Flat ___, ___, near ___, ${cityHint} <6-digit pincode>`
           )
         }
       >

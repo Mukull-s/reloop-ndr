@@ -119,7 +119,30 @@ export function ShipmentDossier({
         </div>
 
         <section className="dossier-card">
-          <div className="dossier-eyebrow">Shipment dossier</div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 6,
+            }}
+          >
+            <div className="dossier-eyebrow" style={{ marginBottom: 0 }}>
+              Shipment dossier
+            </div>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              aria-label="Refresh shipment status"
+              style={{ padding: "3px 7px", fontSize: 11 }}
+            >
+              <RefreshCw size={11} className={isRefreshing ? "spin" : undefined} />
+              <span>{isRefreshing ? "Syncing" : "Refresh"}</span>
+            </button>
+          </div>
           <h2 className="dossier-brand">
             {shipment ? shipment.brand : "Shipment reference"}
           </h2>
@@ -277,28 +300,8 @@ export function ShipmentDossier({
 
         {shipment && shipment.timeline.length > 0 ? (
           <section className="dossier-card">
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-              }}
-            >
-              <div className="dossier-eyebrow" style={{ marginBottom: 0 }}>
-                Courier timeline
-              </div>
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={onRefresh}
-                disabled={isRefreshing}
-                aria-label="Refresh shipment status"
-                style={{ padding: "3px 7px", fontSize: 11 }}
-              >
-                <RefreshCw size={11} />
-                <span>Refresh</span>
-              </button>
+            <div className="dossier-eyebrow" style={{ marginBottom: 0 }}>
+              Courier timeline
             </div>
             <div className="timeline-list">
               {shipment.timeline.map((item, idx) => (
