@@ -14,10 +14,13 @@ import { checkOutboundSafety } from "../domain/guardrails.js";
 import {
   ExtractedIntentSchema,
   PendingActionSchema,
+  PendingAddressDraftSchema,
   type ExtractedIntent,
   type PendingAction,
+  type PendingAddressDraft,
   type SupportedLanguage,
 } from "../domain/intents.js";
+import { hasMeaningfulHouseOrPlotInfo, normalizeIndianDigits, normalizePincode } from "../domain/address.js";
 import {
   TERMINAL_STATES,
   assertLegalTransition,
@@ -83,6 +86,79 @@ export function deterministicUuid(seed: string): string {
   bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
   const hex = bytes.toString("hex");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+function parseAddressDraft(raw: unknown): PendingAddressDraft | null {
+  const parsed = PendingAddressDraftSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+function extractStandalonePincodeCandidate(text: string): string | undefined {
+  const normalized = normalizeIndianDigits(text).trim();
+  if (!normalized || normalized.length > 80) {
+    return undefined;
+  }
+  const matches = normalized.match(/(?<!\d)(?:\d[\s-]?){4,7}\d(?!\d)|(?<!\d)\d{4,7}(?!\d)/g);
+  if (!matches || matches.length !== 1) {
+    return undefined;
+  }
+  const compact = matches[0].replace(/[\s-]+/g, "");
+  return /^\d{4,7}$/.test(compact) ? compact : undefined;
+}
+
+function buildValidatedAddressDraft(
+  candidate: {
+    line1?: string;
+    landmark?: string;
+    city?: string;
+    pincode?: string;
+  },
+  validationCode: string
+): PendingAddressDraft | null {
+  const draft: PendingAddressDraft = { action: "address_update_draft" };
+
+  const line1 = candidate.line1?.trim() ?? "";
+  if (
+    validationCode !== "MISSING_ADDRESS_LINE" &&
+    validationCode !== "MISSING_HOUSE_NUMBER" &&
+    line1.length >= 3 &&
+    hasMeaningfulHouseOrPlotInfo(line1)
+  ) {
+    draft.line1 = line1;
+  }
+
+  const landmark = candidate.landmark?.trim() ?? "";
+  if (
+    validationCode !== "MISSING_LANDMARK" &&
+    landmark.length >= 2 &&
+    !/^\d{6}$/.test(normalizePincode(landmark) ?? landmark)
+  ) {
+    draft.landmark = landmark;
+  }
+
+  const city = candidate.city?.trim() ?? "";
+  if (
+    validationCode !== "MISSING_CITY" &&
+    city.length >= 2 &&
+    !/^\d+$/.test(city.replace(/[\s-]+/g, ""))
+  ) {
+    draft.city = city;
+  }
+
+  if (
+    validationCode !== "INVALID_PINCODE_FORMAT" &&
+    validationCode !== "UNSERVICEABLE_PINCODE"
+  ) {
+    const validSixPin = normalizePincode(candidate.pincode);
+    if (validSixPin) {
+      draft.pincode = validSixPin;
+    }
+  }
+
+  const hasAnyField = Boolean(
+    draft.line1 || draft.landmark || draft.city || draft.pincode
+  );
+  return hasAnyField ? draft : null;
 }
 
 export class ConversationEngine {
@@ -1023,6 +1099,7 @@ export class ConversationEngine {
         heartbeat,
         shipment,
         apiKey: params.apiKey,
+        customerText: params.customerText,
         inboundRecord,
         intent: parsedIntent,
         extractionUsage,
@@ -1577,6 +1654,7 @@ export class ConversationEngine {
     heartbeat?: { assertActive: () => void };
     shipment: Shipment;
     apiKey: string;
+    customerText: string;
     inboundRecord: NewMessageRecord;
     intent: ExtractedIntent;
     extractionUsage?: LlmTokenUsage;
@@ -1589,12 +1667,34 @@ export class ConversationEngine {
       heartbeat,
       shipment,
       apiKey,
+      customerText,
       inboundRecord,
-      intent,
       extractionUsage,
       now,
     } = params;
+    let intent = params.intent;
     const lang = intent.language;
+    const existingAddressDraft =
+      claimed.state === "COLLECTING_DETAILS"
+        ? parseAddressDraft(claimed.pendingAction)
+        : null;
+
+    // If an address draft is already in progress in COLLECTING_DETAILS and the
+    // customer replies with a standalone pincode correction (e.g. "Sorry, 411021 hai"),
+    // merge it back into address_update so deterministic validation re-runs cleanly.
+    if (
+      existingAddressDraft &&
+      intent.intent === "clarification"
+    ) {
+      const pinCandidate = extractStandalonePincodeCandidate(customerText);
+      if (pinCandidate) {
+        intent = {
+          intent: "address_update",
+          language: lang,
+          pincode: pinCandidate,
+        };
+      }
+    }
 
     if (intent.intent === "close_politely") {
       return this.commitTerminalGuardrail({
@@ -1714,6 +1814,7 @@ export class ConversationEngine {
         expectedVersion: claimed.version,
         nextState: "HANDED_TO_OPS",
         language: lang,
+        pendingAction: null,
         resolvedAt: now,
         messages: [inboundRecord, outbound],
         outcome: {
@@ -1728,6 +1829,9 @@ export class ConversationEngine {
 
     // Validate actionable intents deterministically before moving to AWAITING_CONFIRMATION
     let validation;
+    let mergedAddressCandidate:
+      | { line1?: string; landmark?: string; city?: string; pincode?: string }
+      | null = null;
     if (intent.intent === "reattempt") {
       validation = validateReattempt(
         {
@@ -1742,13 +1846,27 @@ export class ConversationEngine {
       if (heartbeat) {
         await this.verifyActiveClaim(tenantId, claimed.id, claimToken, heartbeat);
       }
+      const fallbackPinCandidate = !intent.pincode
+        ? extractStandalonePincodeCandidate(customerText)
+        : undefined;
+      // Treat a turn supplying both line1 and pincode as a replacement address so
+      // a stale landmark from an earlier rejected attempt is never silently spliced in.
+      const isReplacementAddress = Boolean(intent.line1 && intent.pincode);
+      mergedAddressCandidate = isReplacementAddress
+        ? {
+            line1: intent.line1,
+            landmark: intent.landmark,
+            city: intent.city ?? existingAddressDraft?.city,
+            pincode: intent.pincode,
+          }
+        : {
+            line1: intent.line1 ?? existingAddressDraft?.line1,
+            landmark: intent.landmark ?? existingAddressDraft?.landmark,
+            city: intent.city ?? existingAddressDraft?.city,
+            pincode: intent.pincode ?? fallbackPinCandidate ?? existingAddressDraft?.pincode,
+          };
       validation = await validateAddressUpdate(
-        {
-          line1: intent.line1,
-          landmark: intent.landmark,
-          city: intent.city,
-          pincode: intent.pincode,
-        },
+        mergedAddressCandidate,
         shipment.city,
         (pincode) => this.tmsClient.checkPincode({ apiKey, pincode })
       );
@@ -1765,6 +1883,10 @@ export class ConversationEngine {
 
     if (!validation.valid) {
       assertLegalTransition(claimed.state, "COLLECTING_DETAILS");
+      const nextDraft =
+        intent.intent === "address_update" && mergedAddressCandidate
+          ? buildValidatedAddressDraft(mergedAddressCandidate, validation.code)
+          : null;
       const { text: replyText, record: outbound } =
         await this.prepareGeneratedOutbound({
           scenario: "clarify",
@@ -1784,7 +1906,9 @@ export class ConversationEngine {
         expectedVersion: claimed.version,
         nextState: "COLLECTING_DETAILS",
         language: lang,
-        pendingAction: null,
+        pendingAction: nextDraft
+          ? (nextDraft as unknown as Record<string, unknown>)
+          : null,
         messages: [inboundRecord, outbound],
         events: [
           {

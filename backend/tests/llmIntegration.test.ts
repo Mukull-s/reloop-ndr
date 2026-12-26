@@ -1040,7 +1040,11 @@ describe("ConversationEngine + LLM integration & safety fallbacks", () => {
       });
 
       expect(turn.conversation.state, c.id).toBe("COLLECTING_DETAILS");
-      expect(turn.conversation.pendingAction, c.id).toBeNull();
+      // Executable PendingAction must never be persisted; only a non-executable draft
+      // preserving valid fields (with invalid/unserviceable pincode omitted) is allowed.
+      const draft = turn.conversation.pendingAction as Record<string, unknown> | null;
+      expect(draft?.action, c.id).toBe("address_update_draft");
+      expect(draft?.pincode, c.id).toBeUndefined();
       expect(turn.outboundMessages[0], c.id).toContain(c.expectedOutboundText);
       expect(turn.outboundMessages[0], c.id).not.toContain("42B Secret Garden Lane");
       expect(turn.outboundMessages[0], c.id).not.toContain("Opp Hidden Oak Gate");

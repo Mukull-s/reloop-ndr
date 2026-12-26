@@ -365,6 +365,9 @@ const UNIT_WITH_NUMBER_REGEX =
 const NON_ADDRESS_COMPLAINT_ONLY_REGEX =
   /\b(?:flat|address)\s+(?:number\s+)?(?:issue|problem|wrong|galat)\b/i;
 
+const HINGLISH_MISSING_UNIT_INTRO_REGEX =
+  /^\s*(?:ghar|makaan|makan)\s+(?:ka\s+)?(?:number|no\.?|num)\s+missing(?:\s+(?:tha|thi|the|hai|ho\s+gaya(?:\s+tha)?))?\s*[.,:\-]?\s+/iu;
+
 const TRAILING_NON_ADDRESS_CONJ_REGEX =
   /\s+(?:and|aur|और|மற்றும்)\s+(?:deliver|reattempt|reschedule|send|bhej|kar|cancel|return|please\s+deliver)\b/iu;
 
@@ -685,6 +688,14 @@ export function extractAndRedactAddress(rawText: string): AddressRedactionResult
       if (ws !== -1) {
         segStart = afterColon + ws;
       }
+    } else {
+      const hinglishIntroMatch = segNorm.match(HINGLISH_MISSING_UNIT_INTRO_REGEX);
+      if (hinglishIntroMatch && hinglishIntroMatch[0]) {
+        const afterIntro = segStart + hinglishIntroMatch[0].length;
+        if (afterIntro < segEnd) {
+          segStart = afterIntro;
+        }
+      }
     }
 
     const leadingWs = rawText.slice(segStart, segEnd).search(/\S/);
@@ -794,6 +805,13 @@ export function extractAndRedactAddress(rawText: string): AddressRedactionResult
     }
   }
   maskedText += rawText.slice(cursor);
+
+  // Normalize a leading Hinglish missing-unit intro (e.g. "Ghar ka number missing tha. ")
+  // only when a real address span was detected after it, so the phrase does not mislead
+  // third-party LLM extraction into emitting complaint words as line1.
+  if (addressDetected && HINGLISH_MISSING_UNIT_INTRO_REGEX.test(maskedText)) {
+    maskedText = maskedText.replace(HINGLISH_MISSING_UNIT_INTRO_REGEX, "Address update: ");
+  }
 
   return {
     maskedText,

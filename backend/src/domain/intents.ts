@@ -119,6 +119,15 @@ export const PendingRtoActionSchema = z.object({
   reason: z.string().min(1),
 });
 
+export const PendingAddressDraftSchema = z.object({
+  action: z.literal("address_update_draft"),
+  line1: z.string().min(1).optional(),
+  landmark: z.string().min(1).optional(),
+  city: z.string().min(1).optional(),
+  pincode: z.string().regex(/^\d{6}$/).optional(),
+});
+export type PendingAddressDraft = z.infer<typeof PendingAddressDraftSchema>;
+
 export const PendingActionSchema = z.discriminatedUnion("action", [
   PendingReattemptActionSchema,
   PendingAddressUpdateActionSchema,

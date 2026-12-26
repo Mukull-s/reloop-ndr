@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groundAddressText } from "../src/domain/address.js";
+import { extractAndRedactAddress, groundAddressText } from "../src/domain/address.js";
 import { validateAddressUpdate } from "../src/domain/validators.js";
 import { LlmIntentExtractor } from "../src/llm/extractor.js";
 import { OpenAiLlmProvider } from "../src/llm/providers/openaiProvider.js";
@@ -1011,5 +1011,151 @@ describe("LlmIntentExtractor", () => {
     // Residual checks: 12/3 must NOT normalize into 123, and 6-digit pincodes cannot ground landmark/city.
     expect(groundAddressText("Plot 12/3, Lotus Enclave, 560038", "Plot 123, Lotus Enclave")).toBeUndefined();
     expect(groundAddressText("Flat 42, Lotus Enclave, pincode 560038", "560038")).toBeUndefined();
+  });
+
+  it("Category A: normalizes Hinglish missing-unit intro before real addresses without loosening validation", async () => {
+    const okPin = async (p: string) => ({
+      pincode: p,
+      valid: /^\d{6}$/.test(p),
+      serviceable: /^\d{6}$/.test(p),
+      isDeliverable: /^\d{6}$/.test(p),
+    });
+
+    // CONV196: full valid address after Hinglish intro
+    const c196 = extractAndRedactAddress(
+      "Ghar ka number missing tha. Plot 9, Lane 4, Shivaji Colony, landmark Hanuman temple, pin 411021"
+    );
+    expect(c196.addressDetected).toBe(true);
+    expect(c196.maskedText).toBe("Address update: [ADDRESS], [PINCODE]");
+    expect(c196.extracted).toEqual({
+      line1: "Plot 9, Lane 4, Shivaji Colony",
+      landmark: "landmark Hanuman temple",
+      pincode: "411021",
+    });
+    expect(await validateAddressUpdate(c196.extracted, "Pune", okPin)).toMatchObject({
+      valid: true,
+      action: {
+        action: "address_update",
+        line1: "Plot 9, Lane 4, Shivaji Colony",
+        landmark: "landmark Hanuman temple",
+        city: "Pune",
+        pincode: "411021",
+      },
+    });
+
+    // CONV259: valid line1/landmark + invalid 5-digit pin must still reject INVALID_PINCODE_FORMAT
+    const c259 = extractAndRedactAddress(
+      "Ghar ka number missing tha. House 14, 2nd Cross, Kamaraj Nagar, landmark Reliance Fresh, pin 40002"
+    );
+    expect(c259.addressDetected).toBe(true);
+    expect(c259.maskedText).toBe("Address update: [ADDRESS], [PINCODE]");
+    expect(c259.extracted).toEqual({
+      line1: "House 14, 2nd Cross, Kamaraj Nagar",
+      landmark: "landmark Reliance Fresh",
+      pincode: "40002",
+    });
+    expect(await validateAddressUpdate(c259.extracted, "Mumbai", okPin)).toMatchObject({
+      valid: false,
+      code: "INVALID_PINCODE_FORMAT",
+    });
+
+    // CONV272: normalizes intro and preserves B-17, Green Park Extension, Government school, 411021
+    // (Category B line1/landmark swap is intentionally left unchanged as a known limitation.)
+    const c272 = extractAndRedactAddress(
+      "Ghar ka number missing tha. B-17, Green Park Extension, landmark Government school, pin 411021"
+    );
+    expect(c272.addressDetected).toBe(true);
+    expect(c272.maskedText).toBe("Address update: [ADDRESS], [PINCODE]");
+    expect(c272.extracted.pincode).toBe("411021");
+    expect(
+      `${c272.extracted.line1} ${c272.extracted.landmark}`
+    ).toContain("B-17");
+    expect(
+      `${c272.extracted.line1} ${c272.extracted.landmark}`
+    ).toContain("Green Park Extension");
+    expect(
+      `${c272.extracted.line1} ${c272.extracted.landmark}`
+    ).toContain("Government school");
+    expect(await validateAddressUpdate(c272.extracted, "Pune", okPin)).toMatchObject({
+      valid: true,
+    });
+
+    // Comma separator variant (no period)
+    const commaVar = extractAndRedactAddress(
+      "Ghar ka number missing tha, Plot 9, Lane 4, Shivaji Colony, landmark Hanuman temple, pin 411021"
+    );
+    expect(commaVar.maskedText).toBe("Address update: [ADDRESS], [PINCODE]");
+    expect(commaVar.extracted.line1).toBe("Plot 9, Lane 4, Shivaji Colony");
+
+    // Verify sanitized LLM prompt never sees "Ghar ka number missing tha" or raw address
+    let capturedPrompt = "";
+    const extractor = new LlmIntentExtractor({
+      provider: makeMockProvider((req) => {
+        capturedPrompt = req.userPrompt;
+        return JSON.stringify({
+          language: "hinglish",
+          confidence: 0.95,
+          intent: "address_update",
+          line1: "[ADDRESS]",
+          landmark: "[LANDMARK]",
+          pincode: "[PINCODE]",
+          needsClarification: false,
+        });
+      }),
+    });
+    const extracted = await extractor.extract({
+      brand: "boAt",
+      reasonCode: "ADDRESS_ISSUE",
+      city: "Pune",
+      paymentMode: "COD",
+      conversationState: "WAITING_CUSTOMER",
+      fallbackLanguage: "en",
+      customerText:
+        "Ghar ka number missing tha. Plot 9, Lane 4, Shivaji Colony, landmark Hanuman temple, pin 411021",
+    });
+    expect(capturedPrompt).toContain("Address update: [ADDRESS], [PINCODE]");
+    expect(capturedPrompt).not.toContain("Ghar ka number");
+    expect(capturedPrompt).not.toContain("Shivaji Colony");
+    expect(capturedPrompt).not.toContain("411021");
+    expect(extracted.extracted).toEqual({
+      intent: "address_update",
+      language: "hinglish",
+      line1: "Plot 9, Lane 4, Shivaji Colony",
+      landmark: "landmark Hanuman temple",
+      city: undefined,
+      pincode: "411021",
+    });
+
+    // Negative cases: incomplete or non-address inputs MUST remain rejected / unmasked as non-address
+    const introOnly = extractAndRedactAddress("Ghar ka number missing tha.");
+    expect(introOnly.addressDetected).toBe(false);
+    expect(introOnly.maskedText).toBe("Ghar ka number missing tha.");
+    expect(introOnly.extracted).toEqual({});
+    expect(await validateAddressUpdate(introOnly.extracted, "Pune", okPin)).toMatchObject({
+      valid: false,
+      code: "MISSING_ADDRESS_LINE",
+    });
+
+    const nonAddressAfterIntro = extractAndRedactAddress(
+      "Ghar ka number missing tha. Kal subah bhej do"
+    );
+    expect(nonAddressAfterIntro.addressDetected).toBe(false);
+    expect(nonAddressAfterIntro.maskedText).toBe("Ghar ka number missing tha. Kal subah bhej do");
+
+    const noHouse = extractAndRedactAddress(
+      "Ghar ka number missing tha. MG Road, landmark SBI ATM, pin 411021"
+    );
+    expect(await validateAddressUpdate(noHouse.extracted, "Pune", okPin)).toMatchObject({
+      valid: false,
+      code: "MISSING_HOUSE_NUMBER",
+    });
+
+    const noLandmark = extractAndRedactAddress(
+      "Ghar ka number missing tha. Plot 9, Lane 4, Shivaji Colony, pin 411021"
+    );
+    expect(await validateAddressUpdate(noLandmark.extracted, "Pune", okPin)).toMatchObject({
+      valid: false,
+      code: "MISSING_LANDMARK",
+    });
   });
 });

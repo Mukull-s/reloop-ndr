@@ -636,4 +636,441 @@ describe("ConversationEngine", () => {
       vi.useRealTimers();
     }
   });
+
+  describe("P1: partial-address draft preservation across COLLECTING_DETAILS turns", () => {
+    it.each([
+      {
+        lang: "en" as const,
+        city: "Mumbai",
+        badPin: "40002",
+        goodPin: "400021",
+        turn0Text: "Wrong address. Flat 302, Shanti Apartments, Sector 21, near SBI ATM, pincode 40002",
+        turn1Text: "Sorry, 400021",
+        confirmText: "Yes, correct",
+        turn1Intent: { intent: "address_update" as const, language: "en" as const, pincode: "400021" },
+      },
+      {
+        lang: "hi" as const,
+        city: "Patna",
+        badPin: "80001",
+        goodPin: "800012",
+        turn0Text: "पता गलत है। Plot 9, Lane 4, Shivaji Colony, Government school के पास, पिनकोड 80001",
+        turn1Text: "माफ़ कीजिए, 800012 है",
+        confirmText: "हाँ, सही है",
+        turn1Intent: { intent: "address_update" as const, language: "hi" as const, pincode: "800012" },
+      },
+      {
+        lang: "hinglish" as const,
+        city: "Pune",
+        badPin: "41102",
+        goodPin: "411021",
+        turn0Text: "Address galat hai. Flat 302, Shanti Apartments, Sector 21, SBI ATM ke paas, pincode 41102",
+        turn1Text: "Sorry, 411021 hai",
+        confirmText: "Haan sahi hai",
+        // Also exercise promotion when Turn 1 is classified as clarification with standalone pincode.
+        turn1Intent: { intent: "clarification" as const, language: "hinglish" as const, reason: "missing_context" },
+      },
+      {
+        lang: "ta" as const,
+        city: "Coimbatore",
+        badPin: "64101",
+        goodPin: "641012",
+        turn0Text: "முகவரி தவறு. Plot 9, Lane 4, Shivaji Colony, Government school அருகில், பின்கோடு 64101",
+        turn1Text: "மன்னிக்கவும், 641012",
+        confirmText: "ஆம், சரி",
+        turn1Intent: { intent: "address_update" as const, language: "ta" as const, pincode: "641012" },
+      },
+    ])(
+      "preserves line1/landmark after 5-digit pincode rejection in $lang and writes back once confirmed",
+      async ({ lang, city, badPin, goodPin, turn0Text, turn1Text, confirmText, turn1Intent }) => {
+        const store = new InMemoryEngineStore();
+        const s = store.seedShipment({
+          id: `s_addr_draft_${lang}`,
+          tenantId: "t1",
+          awb: `DLV_DRAFT_${lang}`,
+          reasonCode: "ADDRESS_ISSUE",
+          city,
+          pincode: goodPin,
+          preferredLanguage: lang === "hinglish" ? null : lang,
+        });
+
+        const addressPosts: Array<Record<string, unknown>> = [];
+        const pincodeChecks: string[] = [];
+        const tmsClient = new TmsClient({
+          fetchImpl: async (input, init) => {
+            const url = String(input);
+            if (url.includes("/v1/pincodes/")) {
+              const pin = decodeURIComponent(url.split("/v1/pincodes/")[1] ?? "");
+              pincodeChecks.push(pin);
+              return new Response(
+                JSON.stringify({ pincode: pin, valid: /^\d{6}$/.test(pin), serviceable: pin === goodPin }),
+                { status: 200 }
+              );
+            }
+            if (url.includes("/address") && init?.method === "POST") {
+              addressPosts.push(JSON.parse(String(init.body)));
+              return new Response(JSON.stringify({ awb: s.awb, status: "ADDRESS_UPDATED" }), {
+                status: 200,
+              });
+            }
+            return new Response(JSON.stringify({ ok: true }), { status: 200 });
+          },
+        });
+
+        let respondCalls = 0;
+        const engine = new ConversationEngine({
+          repository: store,
+          tmsClient,
+          writebackService: new WritebackService({ repository: store, tmsClient }),
+          responseGenerator: {
+            async generateReply(inp) {
+              respondCalls += 1;
+              return { text: inp.deterministicFallback, fallbackUsed: false };
+            },
+          },
+        });
+
+        const started = await engine.startConversation({ tenantId: "t1", shipmentId: s.id });
+
+        // Turn 0: valid line1 + landmark, invalid 5-digit pincode
+        const t0 = await engine.processCustomerTurn({
+          tenantId: "t1",
+          conversationId: started.conversation.id,
+          apiKey: "k1",
+          customerText: turn0Text,
+          extractedIntent: {
+            intent: "address_update",
+            language: lang,
+            line1: "Flat 302, Shanti Apartments, Sector 21",
+            landmark: "SBI ATM",
+            pincode: badPin,
+          },
+        });
+        expect(t0.conversation.state).toBe("COLLECTING_DETAILS");
+        expect(addressPosts).toHaveLength(0);
+        expect(pincodeChecks).toHaveLength(0);
+        expect(t0.conversation.pendingAction).toEqual({
+          action: "address_update_draft",
+          line1: "Flat 302, Shanti Apartments, Sector 21",
+          landmark: "SBI ATM",
+        });
+
+        // Turn 1: customer supplies only corrected 6-digit pincode
+        const t1 = await engine.processCustomerTurn({
+          tenantId: "t1",
+          conversationId: started.conversation.id,
+          apiKey: "k1",
+          customerText: turn1Text,
+          extractedIntent: turn1Intent,
+        });
+        expect(t1.conversation.state).toBe("AWAITING_CONFIRMATION");
+        expect(pincodeChecks).toEqual([goodPin]);
+        expect(addressPosts).toHaveLength(0);
+        expect(t1.conversation.pendingAction).toEqual({
+          action: "address_update",
+          line1: "Flat 302, Shanti Apartments, Sector 21",
+          landmark: "SBI ATM",
+          city,
+          pincode: goodPin,
+        });
+
+        // Turn 2: explicit affirmative confirmation triggers exactly one TMS address writeback
+        const t2 = await engine.processCustomerTurn({
+          tenantId: "t1",
+          conversationId: started.conversation.id,
+          apiKey: "k1",
+          customerText: confirmText,
+        });
+        expect(t2.conversation.state).toBe("RESOLVED");
+        expect(addressPosts).toEqual([
+          {
+            line1: "Flat 302, Shanti Apartments, Sector 21",
+            landmark: "SBI ATM",
+            city,
+            pincode: goodPin,
+          },
+        ]);
+        // Address turns must never invoke third-party LLM reply generation.
+        expect(respondCalls).toBe(0);
+      }
+    );
+
+    it("rejects repeated invalid pincodes without persisting them and never writes back", async () => {
+      const store = new InMemoryEngineStore();
+      const s = store.seedShipment({
+        id: "s_addr_double_bad",
+        tenantId: "t1",
+        awb: "DLV_DOUBLE_BAD",
+        reasonCode: "ADDRESS_ISSUE",
+        city: "Mumbai",
+        pincode: "400021",
+      });
+      const addressPosts: unknown[] = [];
+      const tmsClient = new TmsClient({
+        fetchImpl: async (input, init) => {
+          if (String(input).includes("/address") && init?.method === "POST") {
+            addressPosts.push(JSON.parse(String(init.body)));
+          }
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        },
+      });
+      const engine = new ConversationEngine({
+        repository: store,
+        tmsClient,
+        writebackService: new WritebackService({ repository: store, tmsClient }),
+      });
+
+      const started = await engine.startConversation({ tenantId: "t1", shipmentId: s.id });
+      const t0 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started.conversation.id,
+        apiKey: "k1",
+        customerText: "Flat 12B, MG Road, near Metro Gate, 40002",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          line1: "Flat 12B, MG Road",
+          landmark: "Metro Gate",
+          pincode: "40002",
+        },
+      });
+      expect(t0.conversation.state).toBe("COLLECTING_DETAILS");
+      expect(t0.conversation.pendingAction).toEqual({
+        action: "address_update_draft",
+        line1: "Flat 12B, MG Road",
+        landmark: "Metro Gate",
+      });
+
+      const t1 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started.conversation.id,
+        apiKey: "k1",
+        customerText: "Sorry, 40003",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          pincode: "40003",
+        },
+      });
+      expect(t1.conversation.state).toBe("COLLECTING_DETAILS");
+      expect(t1.outboundMessages[0]).toContain("6-digit pincode");
+      expect(t1.conversation.pendingAction).toEqual({
+        action: "address_update_draft",
+        line1: "Flat 12B, MG Road",
+        landmark: "Metro Gate",
+      });
+      expect(addressPosts).toHaveLength(0);
+    });
+
+    it("preserves partial draft when line1 or landmark is missing and completes once supplied", async () => {
+      const store = new InMemoryEngineStore();
+      const s = store.seedShipment({
+        id: "s_addr_missing_parts",
+        tenantId: "t1",
+        awb: "DLV_MISSING_PARTS",
+        reasonCode: "ADDRESS_ISSUE",
+        city: "Bengaluru",
+        pincode: "560038",
+      });
+      const addressPosts: unknown[] = [];
+      const tmsClient = new TmsClient({
+        fetchImpl: async (input, init) => {
+          const url = String(input);
+          if (url.includes("/v1/pincodes/")) {
+            return new Response(
+              JSON.stringify({ pincode: "560038", valid: true, serviceable: true }),
+              { status: 200 }
+            );
+          }
+          if (url.includes("/address") && init?.method === "POST") {
+            addressPosts.push(JSON.parse(String(init.body)));
+            return new Response(JSON.stringify({ awb: s.awb, status: "ADDRESS_UPDATED" }), {
+              status: 200,
+            });
+          }
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        },
+      });
+      const engine = new ConversationEngine({
+        repository: store,
+        tmsClient,
+        writebackService: new WritebackService({ repository: store, tmsClient }),
+      });
+
+      const started = await engine.startConversation({ tenantId: "t1", shipmentId: s.id });
+
+      // Turn 0: missing line1, valid landmark + pincode
+      const t0 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started.conversation.id,
+        apiKey: "k1",
+        customerText: "Near Indiranagar Metro, 560038",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          landmark: "Indiranagar Metro",
+          pincode: "560038",
+        },
+      });
+      expect(t0.conversation.state).toBe("COLLECTING_DETAILS");
+      expect(t0.conversation.pendingAction).toEqual({
+        action: "address_update_draft",
+        landmark: "Indiranagar Metro",
+        pincode: "560038",
+      });
+      expect(addressPosts).toHaveLength(0);
+
+      // Turn 1: supplies line1 only; merged address now complete and awaits confirmation
+      const t1 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started.conversation.id,
+        apiKey: "k1",
+        customerText: "Flat 404, Lotus Towers",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          line1: "Flat 404, Lotus Towers",
+        },
+      });
+      expect(t1.conversation.state).toBe("AWAITING_CONFIRMATION");
+      expect(addressPosts).toHaveLength(0);
+
+      // Separate check: missing landmark keeps line1 + pincode in draft
+      const s2 = store.seedShipment({
+        id: "s_addr_missing_lm",
+        tenantId: "t1",
+        awb: "DLV_MISSING_LM",
+        reasonCode: "ADDRESS_ISSUE",
+        city: "Bengaluru",
+        pincode: "560038",
+      });
+      const started2 = await engine.startConversation({ tenantId: "t1", shipmentId: s2.id });
+      const u0 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started2.conversation.id,
+        apiKey: "k1",
+        customerText: "Flat 404, Lotus Towers, 560038",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          line1: "Flat 404, Lotus Towers",
+          pincode: "560038",
+        },
+      });
+      expect(u0.conversation.state).toBe("COLLECTING_DETAILS");
+      expect(u0.conversation.pendingAction).toEqual({
+        action: "address_update_draft",
+        line1: "Flat 404, Lotus Towers",
+        pincode: "560038",
+      });
+      const u1 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started2.conversation.id,
+        apiKey: "k1",
+        customerText: "Near SBI Bank",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          landmark: "SBI Bank",
+        },
+      });
+      expect(u1.conversation.state).toBe("AWAITING_CONFIRMATION");
+      expect(addressPosts).toHaveLength(0);
+    });
+
+    it("drops unserviceable 6-digit pincode while keeping line1/landmark, then succeeds with serviceable pincode", async () => {
+      const store = new InMemoryEngineStore();
+      const s = store.seedShipment({
+        id: "s_addr_unserv",
+        tenantId: "t1",
+        awb: "DLV_UNSERV",
+        reasonCode: "ADDRESS_ISSUE",
+        city: "Mumbai",
+        pincode: "400021",
+      });
+      const addressPosts: Array<Record<string, unknown>> = [];
+      const tmsClient = new TmsClient({
+        fetchImpl: async (input, init) => {
+          const url = String(input);
+          if (url.includes("/v1/pincodes/")) {
+            const pin = decodeURIComponent(url.split("/v1/pincodes/")[1] ?? "");
+            return new Response(
+              JSON.stringify({
+                pincode: pin,
+                valid: true,
+                serviceable: pin === "400021",
+              }),
+              { status: 200 }
+            );
+          }
+          if (url.includes("/address") && init?.method === "POST") {
+            addressPosts.push(JSON.parse(String(init.body)));
+            return new Response(JSON.stringify({ awb: s.awb, status: "ADDRESS_UPDATED" }), {
+              status: 200,
+            });
+          }
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        },
+      });
+      const engine = new ConversationEngine({
+        repository: store,
+        tmsClient,
+        writebackService: new WritebackService({ repository: store, tmsClient }),
+      });
+
+      const started = await engine.startConversation({ tenantId: "t1", shipmentId: s.id });
+
+      const t0 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started.conversation.id,
+        apiKey: "k1",
+        customerText: "Flat 302, Shanti Apartments, near SBI ATM, 999999",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          line1: "Flat 302, Shanti Apartments",
+          landmark: "SBI ATM",
+          pincode: "999999",
+        },
+      });
+      expect(t0.conversation.state).toBe("COLLECTING_DETAILS");
+      expect(t0.outboundMessages[0]).toContain("not serviceable");
+      expect(t0.conversation.pendingAction).toEqual({
+        action: "address_update_draft",
+        line1: "Flat 302, Shanti Apartments",
+        landmark: "SBI ATM",
+      });
+      expect(addressPosts).toHaveLength(0);
+
+      const t1 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started.conversation.id,
+        apiKey: "k1",
+        customerText: "Sorry, 400021",
+        extractedIntent: {
+          intent: "address_update",
+          language: "en",
+          pincode: "400021",
+        },
+      });
+      expect(t1.conversation.state).toBe("AWAITING_CONFIRMATION");
+      expect(addressPosts).toHaveLength(0);
+
+      const t2 = await engine.processCustomerTurn({
+        tenantId: "t1",
+        conversationId: started.conversation.id,
+        apiKey: "k1",
+        customerText: "Yes, correct",
+      });
+      expect(t2.conversation.state).toBe("RESOLVED");
+      expect(addressPosts).toEqual([
+        {
+          line1: "Flat 302, Shanti Apartments",
+          landmark: "SBI ATM",
+          city: "Mumbai",
+          pincode: "400021",
+        },
+      ]);
+    });
+  });
 });
