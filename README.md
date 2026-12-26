@@ -110,7 +110,7 @@ flowchart LR
 - **Guided chat workspace:** Reason-specific openings, quick actions, live shipment dossier, recovery progress tracker, courier timeline refresh, and locked scrollable chat layout.
 
 ### Operations Console (`/#/ops`)
-- **Live DB-derived metrics:** Contacted, resolved, rescued percentage, and resolution timings with explicit denominators — derived strictly from persisted PostgreSQL records (zero hardcoded values).
+- **Live DB-derived metrics:** Contacted, resolved, rescued, rescue percentage, resolution time (from `startedAt` and from NDR ingestion), RTO rate, reattempt success *(returns `null` until final delivery/failure outcomes exist — `REATTEMPT_SCHEDULED` is never counted as delivered)*, estimated AI cost per conversation/rescue *(from verified model token pricing, never billed invoices)*, and estimated gross/net avoided RTO savings *(challenge-assumed ₹150–₹200/rescue range)*.
 - **Shipment visibility:** Search by AWB and filter/sort by failure reason, payment mode, status, COD amount, or activity.
 - **Conversation & write-back drawer:** Inspect redacted message history, pending actions, outcomes, write-back operations, and event timelines.
 - **Escalation visibility & human takeover:** Dedicated escalations view and one-click takeover (`ConversationEngine.initiateHumanTakeover()`) that halts automation and logs the server-assigned `OPS_OPERATOR_ID`.
@@ -118,15 +118,33 @@ flowchart LR
 ### Engineering & Reliability
 - **Shared TMS rate limiter:** Respects the 30 RPM sandbox budget (capped at `<=28 RPM`) with `Retry-After` handling and bounded exponential backoff.
 - **Idempotent writes & reconciliation:** Stable `Idempotency-Key`, payload fingerprinting, conflict rejection on mutated retries, and `GET` reconciliation on ambiguous 5xx/timeout outcomes.
-- **Resilient polling worker:** `run_token`-fenced lease/heartbeat polling worker (`ENABLE_TMS_POLLER=false` by default to preserve sandbox quota during live evaluation).
-- **Guardrails & abuse protection:** Outbound premature-success blocker, `no_promise` guardrail, `Origin` validation, and per-IP rate limiters across login and public demo endpoints.
+- **Resilient polling & reminder workers:** `run_token`-fenced NDR polling worker (`ENABLE_TMS_POLLER=false` by default) and atomic-claim no-reply reminder scheduler (`ENABLE_REMINDER_SCHEDULER=false` by default; sends at most 1 reminder before escalating to `HANDED_TO_OPS`).
+- **Guardrails & abuse protection:** Outbound premature-success blocker, `no_promise` guardrail, `Origin` validation, `Content-Security-Policy` & production `Strict-Transport-Security` headers, and per-IP rate limiters.
 - **Frozen evaluator contracts:** Exact request/response schemas preserved at `/api/eval/*`.
 
 Supporting engineering docs tracked in this repository:
+- [ARCHITECTURE.md](ARCHITECTURE.md) — system topology, database schema, state machine, and security design
 - [docs/discovery.md](docs/discovery.md) — users, workflow, metrics, scope, and risk register
 - [docs/data-audit.md](docs/data-audit.md) — challenge dataset audit and distribution
 - [docs/tms-contract.md](docs/tms-contract.md) — verified Dellivery sandbox endpoint contract
 - [docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) — key architecture and safety decisions
+
+### Database Schema Overview
+Source of truth: [backend/prisma/schema.prisma](backend/prisma/schema.prisma) (5 SQL migrations under `backend/prisma/migrations/`).
+
+| Table | Purpose |
+|---|---|
+| `tenants` | Tenant boundary (`ops`/`eval`), unique `api_key_hmac`. |
+| `shipments` | NDR context, encrypted phone/address, HMAC lookup hash, unique `(tenant_id, awb)` & `(tenant_id, ndr_id)`. |
+| `conversations` | Persisted state, `language`, `pending_action`, `reminder_sent_at`, takeover, optimistic `version`. |
+| `messages` | Redacted transcript (`UNIQUE(conversation_id, seq)`), dedup ID, token counts, estimated `llm_cost_inr`. |
+| `outcomes` | Validated outcomes (`reattempt`, `address_update`, `prepaid`, `rto`, `opt_out`, `no_reply`, `close_politely`, `no_promise`). |
+| `writeback_operations` | Pre-write ledger with UUID `idempotency_key`, SHA-256 `request_fingerprint`, reconciliation status. |
+| `shipment_events` | Append-only sanitized audit timeline. |
+| `opt_outs` | Global tenant-scoped `STOP` suppression (`UNIQUE(tenant_id, phone_hmac)`). |
+| `brand_configs` | Reserved schema for future per-brand configuration (not enforced at runtime yet). |
+| `poll_checkpoints` | Per-tenant polling cursor & `run_token` lease fence. |
+| `pending_conversations` | Durable outbox for poller-triggered conversation starts. |
 
 ---
 
@@ -307,6 +325,11 @@ Configure via `backend/.env` locally or Railway service variables in production.
 | `APP_ORIGIN` | Public HTTPS origin for strict `Origin` header validation |
 | `STATIC_DIR` | Optional override for built frontend static assets directory |
 | `ENABLE_TMS_POLLER` | Enables background `NdrPollingWorker` (`false` recommended initially) |
+| `ENABLE_REMINDER_SCHEDULER` | Enables periodic `ReminderScheduler` calling `sendNoReplyReminder()` (`false` by default) |
+| `REMINDER_INTERVAL_MS` | Reminder scheduler sweep cadence in milliseconds (default `60000`) |
+| `REMINDER_DELAY_MS` | Delay before sending the single no-reply reminder (default `1800000`) |
+| `REMINDER_ESCALATION_DELAY_MS` | Delay after reminder before escalating to `HANDED_TO_OPS` (default `3600000`) |
+| `REMINDER_BATCH_SIZE` | Max conversations processed per reminder sweep (`1–100`, default `25`) |
 | `TMS_POLL_INTERVAL_MS` | Polling cadence in milliseconds |
 | `TMS_POLL_PAGE_SIZE` | Page size for NDR polling requests (`1–50`) |
 | `TMS_POLL_LEASE_MS` | Lease duration for worker ownership fencing |
@@ -320,6 +343,7 @@ Configure via `backend/.env` locally or Railway service variables in production.
 | `LLM_BASE_URL` | Optional custom endpoint URL for the LLM provider |
 | `LLM_TIMEOUT_MS` | Per-request LLM HTTP timeout in milliseconds |
 | `LLM_MAX_RETRIES` | Bounded retry count for retryable LLM errors |
+| `LLM_USD_TO_INR` | Optional FX override for estimated INR AI cost calculation (default `92.75`, Dec 2026 snapshot) |
 
 Generate distinct 64-character hex secrets with:
 ```bash
@@ -339,7 +363,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 - **Evaluation nuances:**
   - `redirect` is not persisted as a separate `OutcomeType` — the 18 `redirect` cases in the 300-conversation dataset safely stay in `COLLECTING_DETAILS` for clarification rather than triggering an unsafe write-back.
   - 11 resolved `address_update` cases (e.g., multi-part localities such as `Green Park Extension`) passed pincode validation and wrote back safely, but differed strictly on `line1`/`landmark` field assignment.
-  - Actual billed INR cost per rescued shipment is unmeasured because Gemini API responses report token counts rather than invoice currency.
+  - Historical full-300 report recorded `16/17` rule-based component checks passing: `confirmation_safety` failed because `"No, wrong"` previously returned `"ambiguous"` (staying in `AWAITING_CONFIRMATION` with `0` TMS write-backs). Compound rejective phrases (`"no wrong"`, `"nahi galat"`, etc.) are now classified as `"rejected"` in `backend/src/domain/confirmation.ts` with regression coverage while preserving historical reports unmodified.
+  - AI cost tracking computes **estimated** INR costs from verified paid-tier token pricing (`gemini-3.5-flash-lite`, `gemini-2.5-flash-lite`) applied only to successful 2xx responses (retries excluded). Unlisted models report cost as unavailable (`null`); these are estimates, not billed invoices.
+  - **Dependency advisories (non-breaking holdback):** `zod@3.25.76` has an upstream high advisory (`GHSA-mrhx-c7xc-m3w5`) fixed only in breaking major `zod@4.6.6+` (mitigated via `256kb` JSON body limit and strict `.max()` bounds). `prisma@6.19.3` (CLI-only, copied for `migrate deploy`, never parsing HTTP payloads) pulls in `@prisma/config` → `deepmerge-ts@7.1.5` and `effect@3.21.0`. No `--force` or breaking major upgrades were applied.
 
 ---
 
