@@ -611,6 +611,10 @@ button:disabled {
     opacity var(--duration-fast) var(--ease-out);
 }
 
+.dossier > * {
+  flex-shrink: 0;
+}
+
 .workspace[data-sidebar-open="false"] .dossier {
   transform: translateX(-100%);
   opacity: 0;
@@ -1194,15 +1198,14 @@ button:disabled {
 
 .composer-dock {
   border-top: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
-  padding: 10px clamp(14px, 3vw, 32px) max(15px, env(safe-area-inset-bottom));
-  flex-shrink: 0;
+  padding: 10px clamp(14px, 3vw, 32px) max(14px, env(safe-area-inset-bottom));
+  flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  max-height: 40dvh;
-  overflow-y: auto;
-  overflow-x: hidden;
+  position: relative;
+  z-index: 2;
 }
 
 .composer-inner {
