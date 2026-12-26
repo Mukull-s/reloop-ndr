@@ -432,4 +432,24 @@ describe("Deterministic business validators & confirmation", () => {
       })
     ).not.toThrow();
   });
+
+  it("confirmation_safety: classifies compound rejective replies cleanly without triggering ambiguity loops", () => {
+    for (const phrase of [
+      "No, wrong",
+      "no incorrect",
+      "No, not correct.",
+      "no change",
+      "nahi galat",
+      "Nahi, galat hai",
+      "नहीं गलत",
+      "नहीं, गलत है",
+      "இல்லை தவறு",
+    ]) {
+      expect(classifyConfirmationReply(phrase), phrase).toBe("rejected");
+    }
+
+    for (const ambiguous of ["No, wrong?", "Maybe no", "Wait, not sure", "Galat?"]) {
+      expect(classifyConfirmationReply(ambiguous), ambiguous).toBe("ambiguous");
+    }
+  });
 });

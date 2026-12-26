@@ -58,20 +58,29 @@ const REJECTIVE_EXACT = new Set<string>([
   "change",
   "not correct",
   "incorrect",
+  "no wrong",
+  "no incorrect",
+  "no not correct",
+  "no change",
   // Hinglish
   "nahi",
   "nahin",
   "galat",
   "galat hai",
+  "nahi galat",
+  "nahi galat hai",
   "mat karo",
   // Hindi
   "नहीं",
   "गलत",
   "गलत है",
+  "नहीं गलत",
+  "नहीं गलत है",
   "मत करो",
   // Tamil
   "இல்லை",
   "தவறு",
+  "இல்லை தவறு",
   "வேண்டாம்",
 ]);
 
