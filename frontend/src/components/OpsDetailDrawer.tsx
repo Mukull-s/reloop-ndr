@@ -78,6 +78,7 @@ interface OpsDetailDrawerProps {
   error: string | null;
   isTakingOver: boolean;
   takeoverError: string | null;
+  onRetry?: () => void;
   onClose: () => void;
   onConfirmTakeover: (conversationId: string) => void;
 }
@@ -88,6 +89,7 @@ export function OpsDetailDrawer({
   error,
   isTakingOver,
   takeoverError,
+  onRetry,
   onClose,
   onConfirmTakeover,
 }: OpsDetailDrawerProps) {
@@ -158,9 +160,20 @@ export function OpsDetailDrawer({
           {isLoading ? (
             <div className="ops-empty">Loading conversation records…</div>
           ) : error ? (
-            <div className="inline-error" role="alert">
-              <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 1 }} />
-              <span>{error}</span>
+            <div
+              className="inline-error"
+              role="alert"
+              style={{ justifyContent: "space-between", alignItems: "center" }}
+            >
+              <span style={{ display: "inline-flex", alignItems: "flex-start", gap: 8 }}>
+                <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span>{error}</span>
+              </span>
+              {onRetry ? (
+                <button type="button" className="btn-ghost" onClick={onRetry}>
+                  Retry
+                </button>
+              ) : null}
             </div>
           ) : detail && conv ? (
             <>
@@ -306,20 +319,26 @@ export function OpsDetailDrawer({
                   <div className="ops-wb-card" style={{ marginBottom: 10 }}>
                     <div className="ops-wb-head">
                       <strong>
-                        Pending: {String(conv.pendingAction.action ?? "action")}
+                        {String(conv.pendingAction.action) === "address_update_draft"
+                          ? "Collecting address details"
+                          : `Pending: ${String(conv.pendingAction.action ?? "action").replace(/_/g, " ")}`}
                       </strong>
                       <span className="ops-badge" data-tone="amber">
                         {conv.state === "AWAITING_CONFIRMATION"
                           ? "Awaiting customer confirmation"
-                          : "Recorded"}
+                          : String(conv.pendingAction.action) === "address_update_draft"
+                            ? "Draft"
+                            : "Recorded"}
                       </span>
                     </div>
-                    <div className="ops-sub-meta">
-                      {Object.entries(conv.pendingAction)
-                        .filter(([k]) => k !== "action")
-                        .map(([k, v]) => `${k}: ${String(v)}`)
-                        .join(" · ")}
-                    </div>
+                    {Object.entries(conv.pendingAction).filter(([k]) => k !== "action").length > 0 ? (
+                      <div className="ops-sub-meta">
+                        {Object.entries(conv.pendingAction)
+                          .filter(([k]) => k !== "action")
+                          .map(([k, v]) => `${k}: ${String(v)}`)
+                          .join(" · ")}
+                      </div>
+                    ) : null}
                   </div>
                 ) : (
                   <div className="ops-sub-meta" style={{ marginBottom: 10 }}>

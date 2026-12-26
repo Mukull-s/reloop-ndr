@@ -159,6 +159,7 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [railOpen]);
   const [metrics, setMetrics] = useState<OpsMetrics | null>(null);
+  const [metricsLoading, setMetricsLoading] = useState(true);
   const [metricsError, setMetricsError] = useState<string | null>(null);
   const [showDefs, setShowDefs] = useState(false);
 
@@ -191,6 +192,7 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
   const [takeoverError, setTakeoverError] = useState<string | null>(null);
 
   const loadMetrics = useCallback(async () => {
+    setMetricsLoading(true);
     setMetricsError(null);
     try {
       const data = await fetchOpsMetrics();
@@ -204,6 +206,8 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
       setMetricsError(
         err instanceof ApiClientError ? err.message : "Failed to load metrics."
       );
+    } finally {
+      setMetricsLoading(false);
     }
   }, []);
 
@@ -663,10 +667,10 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
               type="button"
               className="btn-ghost"
               onClick={handleRefreshAll}
-              disabled={listLoading}
+              disabled={listLoading || metricsLoading}
             >
-              <RefreshCw size={13} />
-              <span>Refresh</span>
+              <RefreshCw size={13} className={listLoading || metricsLoading ? "spin" : undefined} />
+              <span>{listLoading || metricsLoading ? "Refreshing…" : "Refresh"}</span>
             </button>
           </div>
         </header>
@@ -701,7 +705,9 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
                       <div className="metric-hero-sub">
                         {metrics
                           ? `${metrics.confirmedRescuedShipments} rescued / ${metrics.contactedShipments} contacted`
-                          : "Loading metrics…"}
+                          : metricsError
+                            ? "Metrics unavailable"
+                            : "Loading metrics…"}
                       </div>
                     </div>
                   </div>
@@ -824,15 +830,19 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
                     <div className="ops-empty">No NDR shipments recorded yet.</div>
                   ) : (
                     <div className="attention-list">
-                      {attentionRows.map((row) => (
+                      {attentionRows.map((row) => {
+                        const convId = row.latestConversation?.id ?? null;
+                        return (
                         <button
                           key={row.id}
                           type="button"
                           className="attention-row"
+                          data-clickable={Boolean(convId)}
+                          disabled={!convId}
                           onClick={() => {
-                            if (!row.latestConversation?.id) return;
-                            setSelectedConvId(row.latestConversation.id);
-                            void loadDetail(row.latestConversation.id);
+                            if (!convId) return;
+                            setSelectedConvId(convId);
+                            void loadDetail(convId);
                           }}
                         >
                           <div className="attention-main">
@@ -853,10 +863,15 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
                             >
                               {row.resolutionStatus.replace(/_/g, " ")}
                             </span>
-                            <ChevronRight size={14} style={{ color: "var(--ink-muted)" }} />
+                            {convId ? (
+                              <ChevronRight size={14} style={{ color: "var(--ink-muted)" }} />
+                            ) : (
+                              <span className="ops-sub-meta">No thread</span>
+                            )}
                           </div>
                         </button>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -921,7 +936,11 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
                       </div>
                     </div>
                   ) : (
-                    <div className="ops-empty">Loading writeback totals…</div>
+                    <div className="ops-empty">
+                      {metricsError
+                        ? "Writeback totals unavailable."
+                        : "Loading writeback totals…"}
+                    </div>
                   )}
 
                   {showDefs && metrics ? (
@@ -1091,6 +1110,8 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
                           <tr
                             key={row.id}
                             data-selected={isSelected}
+                            data-clickable={Boolean(convId)}
+                            aria-disabled={!convId}
                             onClick={() => {
                               if (!convId) return;
                               setSelectedConvId(convId);
@@ -1196,6 +1217,9 @@ export function OpsConsole({ onSwitchToCustomer }: OpsConsoleProps) {
           error={detailError}
           isTakingOver={isTakingOver}
           takeoverError={takeoverError}
+          onRetry={() => {
+            void loadDetail(selectedConvId);
+          }}
           onClose={() => {
             setSelectedConvId(null);
             setDetail(null);
