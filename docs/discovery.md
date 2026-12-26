@@ -38,7 +38,7 @@
 ---
 
 ## 6. Requirement Traceability Matrix
-*(Detailed dataset profiling in [data-audit.md](file:///c:/Users/Mukul/Desktop/reloop-ndr/docs/data-audit.md); API contracts in [tms-contract.md](file:///c:/Users/Mukul/Desktop/reloop-ndr/docs/tms-contract.md).)*
+*(Detailed dataset profiling in [data-audit.md](data-audit.md); API contracts in [tms-contract.md](tms-contract.md); architecture in [ARCHITECTURE.md](../ARCHITECTURE.md).)*
 
 | ID | Exact Requirement | Source Evidence | Required Component | Acceptance Criteria | Test Scenario | Priority |
 |---|---|---|---|---|---|---|

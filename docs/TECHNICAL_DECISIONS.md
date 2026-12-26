@@ -1,6 +1,6 @@
 # Reloop — Technical Decisions
 
-This document locks the architectural, data, orchestration, safety, and integration decisions before implementation, grounded in [ARCHITECTURE.md](file:///c:/Users/Mukul/Desktop/reloop-ndr/reloop_documentation_pack/docs/ARCHITECTURE.md), [data-audit.md](file:///c:/Users/Mukul/Desktop/reloop-ndr/docs/data-audit.md), and [tms-contract.md](file:///c:/Users/Mukul/Desktop/reloop-ndr/docs/tms-contract.md).
+This document locks the architectural, data, orchestration, safety, and integration decisions before implementation, grounded in [ARCHITECTURE.md](../ARCHITECTURE.md), [data-audit.md](data-audit.md), and [tms-contract.md](tms-contract.md).
 
 **Label Legend:** **VERIFIED** (confirmed in challenge docs, datasets, or live TMS GETs) | **ASSUMED** (engineering choice / inferred behavior) | **UNVERIFIED** (depends on untested TMS POST/webhook behavior).
 
@@ -93,7 +93,7 @@ Refined from `ARCHITECTURE.md` §6 and `sample_conversations.jsonl` (`data-audit
 ## 6. Rate-Limit, Retry & Reconciliation Client (`tms/`)
 - **Per-Key Limiter (`VERIFIED` 30 RPM limit):** Token-bucket / sliding-window queue keyed by hashed API key (so eval tenants get independent buckets from the default ops tenant), targeting `28 req/min` and pausing all queued calls for that key whenever `429` returns `Retry-After` (**VERIFIED** `retry-after` header).
 - **Retries (`VERIFIED` flaky `500 INTERNAL`):** Bounded exponential backoff (max 3 retries) only on `429`, `5xx`, and network errors; never retry `401`, `404`, or `4xx` validation errors.
-- **Idempotency & Reconciliation (`ASSUMED` / `UNVERIFIED` write responses):** Persist `writeback_operations` before `POST`, always send `Idempotency-Key`, and reconcile `unknown` outcomes using `GET /v1/shipments/{awb}` + `GET /v1/ndr?awb={awb}` as documented in [tms-contract.md](file:///c:/Users/Mukul/Desktop/reloop-ndr/docs/tms-contract.md) §4.
+- **Idempotency & Reconciliation (`ASSUMED` / `UNVERIFIED` write responses):** Persist `writeback_operations` before `POST`, always send `Idempotency-Key`, and reconcile `unknown` outcomes using `GET /v1/shipments/{awb}` + `GET /v1/ndr?awb={awb}` as documented in [tms-contract.md](tms-contract.md) §4.
 
 ---
 
